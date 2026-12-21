@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Job log · Josey's PC & iPhone Repair</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#dff1f7;--ink:#06222e;--hot:#ff2e7e;--card:#fff;--line:#b9dbe6;--soft:#4b6772}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;margin:0;line-height:1.1}
+header{background:var(--ink);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:20px;flex:1}
+main{max-width:980px;margin:0 auto;padding:16px;display:grid;gap:16px}
+.card{background:var(--card);border-radius:16px;padding:16px;display:grid;gap:12px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+label{display:grid;gap:4px;font-weight:600;font-size:14px}
+input,select,textarea{font:16px Inter,sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#f7fcfe;color:var(--ink);width:100%}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--hot);outline-offset:1px}
+button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--ink);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.hot{background:var(--hot)}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+header .ghost{color:#fff;border-color:#3d5a66}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.checks{display:flex;gap:8px 18px;flex-wrap:wrap}
+.checks label{display:flex;gap:8px;align-items:center;font-weight:400}
+.checks input{width:22px;height:22px}
+.line{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:8px}
+.x{background:transparent;color:var(--soft);border:1.5px solid var(--line);padding:0}
+.tot{display:grid;gap:4px;justify-items:end;font-size:15px}
+.tot b{font-family:"Space Grotesk";font-size:24px}
+.muted{color:var(--soft);font-size:14px}
+#list{display:grid;gap:8px}
+.job{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#f7fcfe;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.job.on{border-color:var(--hot)}
+.pill{font-size:12px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--bg);white-space:nowrap}
+.pill.ready{background:var(--hot);color:#fff}
+#print{display:none}
+[hidden]{display:none!important}
+#title{font-size:22px}
+@media print{
+  body{background:#fff;font-size:12px}
+  header,main{display:none!important}
+  #print{display:block;padding:0 6px}
+  #print h2{font-size:20px}
+  #print table{width:100%;border-collapse:collapse;margin:8px 0}
+  #print td,#print th{border-bottom:1px solid #ccc;padding:5px 4px;text-align:left;vertical-align:top}
+  #print .r{text-align:right}
+  .ph{display:flex;justify-content:space-between;border-bottom:3px solid #000;padding-bottom:8px;margin-bottom:10px}
+  .kv{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px}
+  .sig{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:34px}
+  .sig div{border-top:1px solid #000;padding-top:4px}
+  .terms{font-size:10px;color:#333;margin-top:14px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Job log</h1>
+  <button class="ghost" type="button" id="new">New job</button>
+  <button class="ghost" type="button" id="backup">Backup</button>
+</header>
+<main>
+  <section class="card">
+    <div class="row"><h2 style="flex:1 0 auto">Jobs</h2><input id="q" type="search" placeholder="Search name, device, job #" style="flex:1 1 220px"></div>
+    <div id="list"></div>
+    <p class="muted">Saved only on this device's browser. Use Backup now and then.</p>
+  </section>
+
+  <form class="card" id="f" autocomplete="off">
+    <div class="row"><h2 style="flex:1 1 200px" id="title">New job</h2><select id="status" style="flex:0 1 220px" aria-label="Status"></select></div>
+    <div class="grid">
+      <label>Job #<input id="jid" readonly></label>
+      <label>Date in<input id="dateIn" type="date"></label>
+      <label>Customer name<input id="name" required></label>
+      <label>Phone<input id="phone" type="tel" inputmode="tel"></label>
+      <label>Email<input id="email" type="email"></label>
+      <label>Drop-off or on-site<select id="where"><option>Drop-off</option><option>On-site</option></select></label>
+      <label>Device<input id="device" placeholder="e.g. iPhone 13, HP laptop"></label>
+      <label>Serial / IMEI (optional)<input id="serial"></label>
+    </div>
+    <label>Problem reported<textarea id="issue"></textarea></label>
+    <label>Condition at drop-off (cracks, dents, what works)<textarea id="cond"></textarea></label>
+    <div class="checks">
+      <label><input type="checkbox" id="cBackup">Backup done or declined</label>
+      <label><input type="checkbox" id="cAgree">Customer approved quote</label>
+      <label><input type="checkbox" id="cTested">Tested after repair</label>
+    </div>
+
+    <h3>Services and parts</h3>
+    <div id="lines"></div>
+    <div class="row"><button type="button" class="ghost" id="addLine">Add line</button></div>
+    <div class="grid">
+      <label>Deposit paid ($)<input id="deposit" type="number" min="0" step="0.01" inputmode="decimal"></label>
+      <label>Warranty<input id="warranty" value="90 days on labor"></label>
+    </div>
+    <div class="tot"><span>Total <b id="total">$0</b></span><span>Balance due <strong id="bal">$0</strong></span></div>
+    <label>Work done / notes<textarea id="notes"></textarea></label>
+
+    <div class="row">
+      <button type="submit">Save</button>
+      <button type="button" class="hot" id="printBtn">Print</button>
+      <button type="button" class="ghost" id="del">Delete</button>
+    </div>
+  </form>
+
+  <section class="card">
+    <h2>Text the customer</h2>
+    <textarea id="msg" style="min-height:110px" aria-label="Message"></textarea>
+    <div class="row">
+      <a class="btn hot" id="sms" href="#">Text it</a>
+      <a class="btn ghost" id="mail" href="#">Email it</a>
+      <button type="button" class="ghost" id="copy">Copy</button>
+      <span class="muted" id="copied"></span>
+    </div>
+    <p class="muted">The message updates with the job's status. Edit it before sending if you like.</p>
+  </section>
+
+  <section class="card" id="bk" hidden>
+    <h2>Backup</h2>
+    <div class="row"><button type="button" id="dl">Download backup file</button><button type="button" class="ghost" id="cp">Copy backup text</button></div>
+    <label>Restore: paste backup text<textarea id="imp"></textarea></label>
+    <div class="row"><button type="button" class="ghost" id="doImp">Restore (adds missing jobs)</button><span class="muted" id="impMsg"></span></div>
+  </section>
+</main>
+
+<div id="print"></div>
+
+<script>
+{
+const BIZ={name:"Josey's PC & iPhone Repair",email:"LLJosey89@gmail.com",site:"joseypcrepair.github.io",town:"Bensalem, PA"};
+const STATUSES=["Checked in","Waiting on parts","In progress","Ready for pickup","Picked up"];
+const KEY="joblog",$=i=>document.getElementById(i);
+const FIELDS=["jid","dateIn","name","phone","email","where","device","serial","issue","cond","deposit","warranty","notes","status"];
+const CHECKS=["cBackup","cAgree","cTested"];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>"$"+(Math.round(n*100)/100).toFixed(2).replace(/\.00$/,"");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+let jobs=[],cur=null,lines=[];
+try{jobs=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){jobs=[]}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(jobs))}catch(e){}};
+
+$("status").innerHTML=STATUSES.map(s=>`<option>${s}</option>`).join("");
+
+function newId(){
+  const d=today().replace(/-/g,"").slice(2);let n=1,id;
+  do id=`J${d}-${String(n++).padStart(2,"0")}`;while(jobs.some(j=>j.jid===id));
+  return id;
+}
+function blank(){return{jid:newId(),dateIn:today(),where:"Drop-off",warranty:"90 days on labor",status:"Checked in",lines:[{d:"",p:""}]}}
+
+function load(j){
+  cur=j;
+  FIELDS.forEach(k=>$(k).value=j[k]??"");
+  CHECKS.forEach(k=>$(k).checked=!!j[k]);
+  lines=(j.lines&&j.lines.length?j.lines:[{d:"",p:""}]).map(l=>({...l}));
+  $("title").textContent=jobs.includes(j)?(j.name||"Job")+" · "+j.jid:"New job";
+  drawLines();calc();list();
+}
+function read(){
+  const j={};FIELDS.forEach(k=>j[k]=$(k).value.trim());CHECKS.forEach(k=>j[k]=$(k).checked);
+  j.lines=lines.filter(l=>l.d||l.p);return j;
+}
+function drawLines(){
+  $("lines").innerHTML=lines.map((l,i)=>`<div class="line"><input data-i="${i}" data-k="d" placeholder="e.g. iPhone 13 screen (budget LCD)" value="${esc(l.d)}" aria-label="Description"><input data-i="${i}" data-k="p" type="number" step="0.01" inputmode="decimal" placeholder="Price" value="${esc(l.p)}" aria-label="Price"><button type="button" class="x" data-rm="${i}" aria-label="Remove line">×</button></div>`).join("");
+}
+const totals=()=>{const t=lines.reduce((s,l)=>s+(+l.p||0),0),dep=+$("deposit").value||0;return{t,dep,bal:Math.max(0,t-dep)}};
+function calc(){const{t,bal}=totals();$("total").textContent=money(t);$("bal").textContent=money(bal);msg()}
+
+function msg(){
+  const j=read(),{t,bal}=totals(),first=(j.name||"there").split(" ")[0],dev=j.device||"device",hi=`Hi ${first}, this is ${BIZ.name}.`;
+  const m={
+    "Checked in":`${hi} We've got your ${dev} (job ${j.jid}).${t?` Your quote is ${money(t)}.`:""} We'll text you when it's ready.`,
+    "Waiting on parts":`${hi} The part for your ${dev} is ordered. It usually takes 2 to 5 days. We'll text you as soon as it's in.`,
+    "In progress":`${hi} We're working on your ${dev} now. We'll text you when it's ready.`,
+    "Ready for pickup":`${hi} Your ${dev} is ready!${t?` Total ${money(t)}, balance due ${money(bal)}.`:""} Reply to set a pickup time.`,
+    "Picked up":`${hi} Thanks for choosing us! Your ${dev} repair (job ${j.jid}) has ${j.warranty||"our labor warranty"}. Text or email ${BIZ.email} if anything comes up.`
+  }[j.status];
+  $("msg").value=m;links();
+}
+function links(){
+  const j=read(),body=encodeURIComponent($("msg").value),ph=j.phone.replace(/[^\d+]/g,"");
+  $("sms").href=`sms:${ph}?&body=${body}`;
+  $("mail").href=`mailto:${encodeURIComponent(j.email)}?subject=${encodeURIComponent(BIZ.name+" job "+j.jid)}&body=${body}`;
+}
+
+function list(){
+  const q=$("q").value.toLowerCase();
+  const rows=jobs.filter(j=>!q||[j.name,j.device,j.jid,j.phone].join(" ").toLowerCase().includes(q)).sort((a,b)=>(b.dateIn+b.jid).localeCompare(a.dateIn+a.jid));
+  $("list").innerHTML=rows.length?rows.map(j=>`<button type="button" class="job${j===cur?" on":""}" data-id="${esc(j.jid)}"><strong>${esc(j.name||"No name")} · ${esc(j.device||"Device")}</strong><span class="pill${j.status==="Ready for pickup"?" ready":""}">${esc(j.status)}</span><span class="muted">${esc(j.jid)} · ${esc(j.dateIn)}</span><span class="muted">${money((j.lines||[]).reduce((s,l)=>s+(+l.p||0),0))}</span></button>`).join(""):`<p class="muted">No jobs yet. Fill in the form below and press Save.</p>`;
+}
+
+function save(){
+  const j=read();
+  if(!j.name){$("name").focus();return false}
+  const i=jobs.indexOf(cur);
+  if(i>=0)jobs[i]=j;else jobs.push(j);
+  store();load(j);return true;
+}
+
+function printSheet(){
+  const j=read(),{t,dep,bal}=totals(),row=(k,v)=>v?`<div><b>${k}:</b> ${esc(v)}</div>`:"";
+  $("print").innerHTML=`
+  <div class="ph"><div><h2>${esc(BIZ.name)}</h2><div>${esc(BIZ.town)} · ${esc(BIZ.email)} · ${esc(BIZ.site)}</div></div><div style="text-align:right"><h2>Job ${esc(j.jid)}</h2><div>${esc(j.status)}</div></div></div>
+  <div class="kv">${row("Customer",j.name)}${row("Date in",j.dateIn)}${row("Phone",j.phone)}${row("Email",j.email)}${row("Device",j.device)}${row("Serial / IMEI",j.serial)}${row("Service",j.where)}${row("Warranty",j.warranty)}</div>
+  ${j.issue?`<p><b>Problem reported:</b> ${esc(j.issue)}</p>`:""}
+  ${j.cond?`<p><b>Condition at drop-off:</b> ${esc(j.cond)}</p>`:""}
+  <table><thead><tr><th>Service / part</th><th class="r">Price</th></tr></thead><tbody>
+  ${j.lines.map(l=>`<tr><td>${esc(l.d)}</td><td class="r">${l.p?money(+l.p):""}</td></tr>`).join("")}
+  <tr><td class="r"><b>Total</b></td><td class="r"><b>${money(t)}</b></td></tr>
+  ${dep?`<tr><td class="r">Deposit paid</td><td class="r">${money(dep)}</td></tr><tr><td class="r"><b>Balance due</b></td><td class="r"><b>${money(bal)}</b></td></tr>`:""}
+  </tbody></table>
+  ${j.notes?`<p><b>Work done / notes:</b> ${esc(j.notes)}</p>`:""}
+  <div>${j.cBackup?"☑":"☐"} Backup done or declined &nbsp; ${j.cAgree?"☑":"☐"} Customer approved quote &nbsp; ${j.cTested?"☑":"☐"} Tested after repair</div>
+  <p class="terms">Please back up your device before service. We are not responsible for data loss. Water resistance is reduced after any phone screen repair. Parts are covered by their maker's warranty. Our labor warranty does not cover new damage, liquid damage or work by others. Devices not picked up within 60 days of notice may be recycled.</p>
+  <div class="sig"><div>Customer signature at drop-off &amp; date</div><div>Customer signature at pickup &amp; date</div></div>`;
+  window.print();
+}
+
+// events
+$("f").addEventListener("submit",e=>{e.preventDefault();save()});
+$("f").addEventListener("input",e=>{const t=e.target;if(t.dataset.k){lines[+t.dataset.i][t.dataset.k]=t.value;calc()}else if(t.id==="deposit")calc();else msg()});
+$("status").addEventListener("change",()=>{if(jobs.includes(cur))save();else msg()});
+$("lines").addEventListener("click",e=>{const i=e.target.dataset.rm;if(i!=null){lines.splice(+i,1);if(!lines.length)lines.push({d:"",p:""});drawLines();calc()}});
+$("addLine").addEventListener("click",()=>{lines.push({d:"",p:""});drawLines();$("lines").lastElementChild.querySelector("input").focus()});
+$("new").addEventListener("click",()=>{load(blank());$("name").focus()});
+$("list").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(b){load(jobs.find(j=>j.jid===b.dataset.id));$("f").scrollIntoView({behavior:"smooth"})}});
+$("q").addEventListener("input",list);
+$("del").addEventListener("click",()=>{const i=jobs.indexOf(cur);if(i<0){load(blank());return}
+  if($("del").dataset.sure){jobs.splice(i,1);store();delete $("del").dataset.sure;$("del").textContent="Delete";load(blank())}
+  else{$("del").dataset.sure=1;$("del").textContent="Tap again to delete";setTimeout(()=>{delete $("del").dataset.sure;$("del").textContent="Delete"},3000)}});
+$("printBtn").addEventListener("click",()=>{if(save())printSheet()});
+$("msg").addEventListener("input",links);
+$("sms").addEventListener("click",()=>{if(!read().phone){$("phone").focus()}});
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("msg").value);$("copied").textContent="Copied"}catch(e){$("msg").select();$("copied").textContent="Select and copy"}});
+$("backup").addEventListener("click",()=>{$("bk").hidden=!$("bk").hidden;if(!$("bk").hidden)$("bk").scrollIntoView({behavior:"smooth"})});
+$("dl").addEventListener("click",()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(jobs,null,1)],{type:"application/json"}));a.download=`job-log-backup-${today()}.json`;a.click()});
+$("cp").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(JSON.stringify(jobs));$("impMsg").textContent="Backup copied"}catch(e){$("impMsg").textContent="Couldn't copy"}});
+$("doImp").addEventListener("click",()=>{try{const a=JSON.parse($("imp").value);let n=0;a.forEach(j=>{if(j&&j.jid&&!jobs.some(x=>x.jid===j.jid)){jobs.push(j);n++}});store();list();$("impMsg").textContent=`Added ${n} job${n===1?"":"s"}`}catch(e){$("impMsg").textContent="That isn't a valid backup"}});
+
+load(blank());
+}
+</script>
+</body>
+</html>
