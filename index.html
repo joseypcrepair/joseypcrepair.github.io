@@ -41,6 +41,12 @@ section[data-view]{display:none}section[data-view].on{display:block}
 .svc .price small{font-family:Inter;font-size:14px;color:var(--soft);font-weight:400}
 .svc label{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;cursor:pointer}
 .svc input[type=checkbox]{width:22px;height:22px;accent-color:var(--hot)}
+.svc label.add{justify-content:center;border:2px solid var(--ink);border-radius:12px;padding:0 14px;background:var(--card)}
+.svc label.add:has(input:checked){background:var(--hot);border-color:var(--hot);color:#fff}
+.svc:has(input:checked){border-color:var(--hot);box-shadow:0 0 0 2px var(--hot)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 6px 0 12px;border-radius:99px;background:var(--bg);border:1px solid var(--line);font-size:15px}
+.chip button{width:32px;height:32px;border:0;border-radius:50%;background:transparent;font-size:20px;cursor:pointer;color:inherit}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-top:8px}
 .steps div{border-top:3px solid var(--ink);padding-top:10px}
 .steps b{display:block;font-family:"Space Grotesk";font-size:18px}
@@ -144,7 +150,7 @@ nav a.on{color:var(--hot)}
 <!-- SERVICES -->
 <section data-view="services">
   <div class="lead"><h2>Services</h2></div>
-  <p style="color:var(--soft)">Tick what you need. Everything you pick goes on your quote.</p>
+  <p style="color:var(--soft)">Tap <b>Add to quote</b> on each service you need. Your picks add up at the bottom, then tap <b>See my quote</b>.</p>
   <div class="grid" id="allSvcs" style="margin-top:14px"></div>
   <div class="panel qbar"><div><b id="sCount">Nothing picked yet</b><br><span id="sTotal" style="color:var(--soft)">Pick services above</span></div><a class="btn" href="#quote">See my quote</a></div>
 </section>
@@ -213,7 +219,7 @@ nav a.on{color:var(--hot)}
       <label class="field"><span>Device</span>
         <select id="bDevice"><option>Windows desktop</option><option>Windows laptop</option><option>Mac</option><option>iPhone</option><option>Printer</option><option>Other</option></select></label>
     </div>
-    <label class="field"><span>Services</span><input id="bSvcs" readonly placeholder="Pick on the Services tab, or describe below"></label>
+    <div class="field"><span>Services</span><div class="chips" id="bSvcs"></div><select id="bSvcPick" aria-label="Add a service"></select></div>
     <label class="field"><span>What's going on?</span><textarea id="bIssue" placeholder="For example: laptop is slow and shows pop-ups since yesterday"></textarea></label>
     <div class="two">
       <label class="field"><span>Preferred date</span><input id="bDate" type="date"></label>
@@ -313,7 +319,7 @@ $("bizName").textContent=BIZ.name;
 $("callTop").href="mailto:"+BIZ.email;
 
 const priceTxt=s=>s.p==null?'<div class="price">By model</div>':`<div class="price">${s.from?"from ":""}$${s.p}</div>`;
-const card=(s,pick)=>`<div class="svc"><div class="ic"><svg viewBox="0 0 24 24">${ICONS[s.ic]}</svg></div><h3>${s.t}</h3><p>${s.d}</p>${priceTxt(s)}${pick?(s.p==null?`<a class="btn ghost" href="#iphone">Check my model</a>`:`<label><input type="checkbox" data-s="${s.id}" ${st.sel.includes(s.id)?"checked":""}> Add to quote</label>`):""}</div>`;
+const card=(s,pick)=>`<div class="svc"><div class="ic"><svg viewBox="0 0 24 24">${ICONS[s.ic]}</svg></div><h3>${s.t}</h3><p>${s.d}</p>${priceTxt(s)}${pick?(s.p==null?`<a class="btn ghost" href="#iphone">Check my model</a>`:`<label class="add"><input type="checkbox" data-s="${s.id}" ${st.sel.includes(s.id)?"checked":""}> <span>${st.sel.includes(s.id)?"Added to quote":"Add to quote"}</span></label>`):""}</div>`;
 $("homeSvcs").innerHTML=SVCS.filter(s=>s.pop).map(s=>card(s,0)).join("");
 $("allSvcs").innerHTML=SVCS.map(s=>card(s,1)).join("");
 
@@ -343,7 +349,9 @@ function quote(){
   $("qNote").textContent=(on?`Includes $${BIZ.onsiteFee} on-site fee${t.fee?` + $${t.fee} travel`:""}. Miles are estimates. `:"")+"Final price is confirmed after diagnosis. Parts are extra unless listed.";
   document.querySelectorAll(".zipMsg").forEach(m=>m.textContent=zmsg);
   document.querySelectorAll(".wseg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.where===st.where));
-  $("bSvcs").value=list.map(s=>s.t).join(", ");
+  $("bSvcs").innerHTML=list.map(s=>`<span class="chip">${s.t}<button type="button" data-rm="${s.id||"phone"}" aria-label="Remove ${s.t}">×</button></span>`).join("");
+  $("bSvcPick").innerHTML=`<option value="">${list.length?"Add another service…":"Tap to pick a service…"}</option>`+SVCS.filter(s=>!st.sel.includes(s.id)).map(s=>`<option value="${s.id}">${s.t}${s.p==null?" (pick your model)":` · ${s.from?"from ":""}$${s.p}`}</option>`).join("");
+  document.querySelectorAll("#allSvcs [data-s]").forEach(c=>{c.checked=st.sel.includes(c.dataset.s);c.nextElementSibling.textContent=c.checked?"Added to quote":"Add to quote"});
   return total;
 }
 $("allSvcs").addEventListener("change",e=>{
@@ -352,6 +360,8 @@ $("allSvcs").addEventListener("change",e=>{
 });
 document.querySelectorAll(".zipIn").forEach(i=>i.addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,5);st.zip=e.target.value;save();quote()}));
 document.querySelectorAll(".wseg").forEach(g=>g.addEventListener("click",e=>{const w=e.target.dataset.where;if(w){st.where=w;save();quote()}}));
+$("bSvcPick").addEventListener("change",e=>{const id=e.target.value;if(!id)return;if(id==="screen"){location.hash="iphone";return}st.sel=[...new Set([...st.sel,id])];save();quote()});
+$("bSvcs").addEventListener("click",e=>{const r=e.target.closest("[data-rm]")?.dataset.rm;if(!r)return;if(r==="phone")st.phoneSel=null;else st.sel=st.sel.filter(x=>x!==r);save();quote()});
 $("qLines").addEventListener("click",e=>{
   const r=e.target.closest("[data-rm]")?.dataset.rm;if(!r)return;
   if(r==="phone")st.phoneSel=null;else{st.sel=st.sel.filter(x=>x!==r);const c=$("allSvcs").querySelector(`[data-s="${r}"]`);if(c)c.checked=false}
