@@ -87,7 +87,7 @@ nav a.on{color:var(--hot)}
   <div class="hero">
     <div>
       <h1>PC and iPhone repair, done right</h1>
-      <p>Virus removal, tune-ups, printer setup and screen replacements. Drop off, or we come to you.</p>
+      <p>Virus removal, tune-ups, printer setup and screen replacements. Drop off, or we come to you within 10 miles of Bensalem.</p>
       <div class="row">
         <a class="btn" href="#book">Book a repair</a>
         <a class="btn ghost" href="#iphone">Screen price</a>
@@ -144,6 +144,8 @@ nav a.on{color:var(--hot)}
       <button type="button" data-where="shop" aria-pressed="true">Drop off at shop</button>
       <button type="button" data-where="onsite" aria-pressed="false">On-site visit</button>
     </div>
+    <label class="field" id="distWrap" style="margin-top:14px;display:none"><span id="distLbl">How far are you from us?</span>
+      <select id="dist"></select></label>
     <div class="quote"><span>Estimated total</span><span class="big hot" id="qTotal">$0</span></div>
     <p class="note" id="qNote">Final price is confirmed after diagnosis. Parts are extra unless listed.</p>
     <div class="row"><a class="btn" href="#book">Book these services</a><button class="btn ghost" type="button" id="qClear">Clear</button></div>
@@ -224,7 +226,9 @@ nav a.on{color:var(--hot)}
 <script>
 {
 // ===== Edit your business details and prices here =====
-const BIZ={name:"Josey's PC & iPhone Repair",phone:"267-356-2619",email:"LLJosey89@gmail.com",onsiteFee:49};
+const BIZ={name:"Josey's PC & iPhone Repair",phone:"267-356-2619",email:"LLJosey89@gmail.com",onsiteFee:49,base:"Bensalem, PA 19020"};
+// On-site travel: $49 covers 10 miles. Beyond that, about $1.50 per extra mile (round trip at the 2026 IRS rate), rounded.
+const DIST=[["Within 10 miles",0],["10 to 15 miles",10],["15 to 20 miles",15],["20 to 30 miles",30],["Over 30 miles",null]];
 const ICONS={
   pc:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
   bug:'<path d="M8 8a4 4 0 0 1 8 0v6a4 4 0 0 1-8 0z"/><path d="M4 12h4M16 12h4M5 6l3 2M19 6l-3 2M5 18l3-2M19 18l-3-2"/>',
@@ -253,7 +257,7 @@ const MODELS=[["iPhone 17 Pro Max",149,309],["iPhone 17 Pro",149,299],["iPhone 1
 
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let st={sel:[],where:"shop",model:6,grade:"std",phoneSel:null};
+let st={sel:[],where:"shop",model:6,grade:"std",phoneSel:null,dist:0};
 try{Object.assign(st,JSON.parse(localStorage.getItem("itapp")||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem("itapp",JSON.stringify(st))}catch(e){}};
 
@@ -274,9 +278,11 @@ function chosen(){
 function quote(){
   const list=chosen();
   let total=list.reduce((a,s)=>a+(s.p||0),0);
-  if(st.where==="onsite"&&list.length)total+=BIZ.onsiteFee;
+  const on=st.where==="onsite",d=DIST[st.dist]||DIST[0];
+  if(on&&list.length)total+=BIZ.onsiteFee+(d[1]||0);
+  $("distWrap").style.display=on?"grid":"none";
   $("qTotal").textContent="$"+total;
-  $("qNote").textContent=(st.where==="onsite"?`Includes $${BIZ.onsiteFee} on-site visit fee. `:"")+"Final price is confirmed after diagnosis. Parts are extra unless listed.";
+  $("qNote").textContent=(on?(d[1]==null?`Includes $${BIZ.onsiteFee} on-site fee. Over 30 miles: call ${BIZ.phone} for the travel charge. `:`Includes $${BIZ.onsiteFee} on-site fee${d[1]?` + $${d[1]} travel`:""}. `):"")+"Final price is confirmed after diagnosis. Parts are extra unless listed.";
   document.querySelectorAll("#whereSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.where===st.where));
   $("bSvcs").value=list.map(s=>s.t).join(", ");
   return total;
@@ -285,6 +291,10 @@ $("allSvcs").addEventListener("change",e=>{
   const id=e.target.dataset.s;if(!id)return;
   st.sel=e.target.checked?[...new Set([...st.sel,id])]:st.sel.filter(x=>x!==id);save();quote();
 });
+$("distLbl").textContent=`How far are you from ${BIZ.base}?`;
+$("dist").innerHTML=DIST.map((d,i)=>`<option value="${i}">${d[0]} ${d[1]==null?"(call for price)":d[1]?`(+$${d[1]} travel)`:"(no extra fee)"}</option>`).join("");
+$("dist").value=st.dist;
+$("dist").addEventListener("change",e=>{st.dist=+e.target.value;save();quote()});
 $("whereSeg").addEventListener("click",e=>{const w=e.target.dataset.where;if(w){st.where=w;save();quote()}});
 $("qClear").addEventListener("click",()=>{st.sel=[];st.phoneSel=null;save();$("allSvcs").querySelectorAll("input").forEach(i=>i.checked=false);quote()});
 
@@ -321,7 +331,7 @@ $("bookForm").addEventListener("submit",e=>{
   const total=quote(),list=chosen();
   msg=[`Repair request for ${BIZ.name}`,`Name: ${n}`,`Phone: ${ph}`,$("bEmail").value.trim()&&`Email: ${$("bEmail").value.trim()}`,`Device: ${$("bDevice").value}`,
     list.length&&`Services: ${list.map(s=>s.t+(s.p?` ($${s.from?"from ":""}${s.p})`:"")).join(", ")}`,
-    `Where: ${st.where==="onsite"?"On-site visit":"Drop off at shop"}`,$("bAddr").value.trim()&&`Address: ${$("bAddr").value.trim()}`,
+    `Where: ${st.where==="onsite"?`On-site visit, ${(DIST[st.dist]||DIST[0])[0].toLowerCase()} from ${BIZ.base}`:"Drop off at shop"}`,$("bAddr").value.trim()&&`Address: ${$("bAddr").value.trim()}`,
     `Preferred: ${$("bDate").value||"Any day"}, ${$("bTime").value}`,$("bIssue").value.trim()&&`Issue: ${$("bIssue").value.trim()}`,
     list.length&&`Estimate: $${total}`].filter(Boolean).join("\n");
   $("bText").textContent=msg;
