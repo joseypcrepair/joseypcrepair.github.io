@@ -186,6 +186,7 @@ nav a.on{color:var(--hot)}
           <select id="model"></select>
         </label>
         <div class="seg" id="gradeSeg" role="group" aria-label="Screen quality">
+          <button type="button" data-g="bud" aria-pressed="false">Budget (LCD)</button>
           <button type="button" data-g="std" aria-pressed="true">Standard</button>
           <button type="button" data-g="prem" aria-pressed="false">Premium (genuine Apple)</button>
         </div>
@@ -195,7 +196,7 @@ nav a.on{color:var(--hot)}
     <p id="mTime" style="color:var(--soft)"></p>
     <div class="bars" id="mBars"></div>
     <div class="row"><button class="btn" type="button" id="mBook">Book this repair</button></div>
-    <p class="note">Standard uses a quality aftermarket screen. Premium uses a genuine Apple screen. Models not listed, or with Face ID or back-glass damage, are quoted after inspection.</p>
+    <p class="note">Budget uses an aftermarket LCD screen: it works well but is a little dimmer than the original and uses a bit more battery. Standard uses a quality aftermarket screen. Premium uses a genuine Apple screen. Models not listed, or with Face ID or back-glass damage, are quoted after inspection.</p>
   </div>
 </section>
 
@@ -297,8 +298,9 @@ const SVCS=[
   {id:"net",ic:"wifi",t:"Wi-Fi and network setup",d:"Router setup, dead zones, secure passwords and device connections.",p:79},
   {id:"screen",ic:"phone",t:"iPhone screen repair",d:"Price depends on your model. Check the iPhone tab.",p:null,pop:1}
 ];
-// Screen prices: eBay part cost (Dec 2026) + $10 shipping + $69 labor, rounded up to end in 9. [standard, premium]
-const MODELS=[["iPhone 17 Pro Max",149,309],["iPhone 17 Pro",149,299],["iPhone 17",139,259],["iPhone Air",159,null],["iPhone 16 Pro Max",139,259],["iPhone 16 Pro",149,239],["iPhone 16 Plus",139,209],["iPhone 16",129,209],["iPhone 16e",139,159],["iPhone 15 Pro Max",139,269],["iPhone 15 Pro",139,229],["iPhone 15 Plus",149,189],["iPhone 15",139,189],["iPhone 14 Pro Max",139,269],["iPhone 14 Pro",139,229],["iPhone 14 Plus",139,189],["iPhone 14",139,149],["iPhone 13 Pro Max",139,239],["iPhone 13 Pro",139,199],["iPhone 13",139,149],["iPhone 13 mini",169,219],["iPhone 12 Pro Max",139,189],["iPhone 12 / 12 Pro",139,149],["iPhone 12 mini",109,149],["iPhone 11 Pro Max",129,159],["iPhone 11 Pro",139,149],["iPhone 11",99,129],["iPhone SE (2nd / 3rd gen)",109,119],["iPhone XR",109,119],["iPhone XS / XS Max / X",129,139]];
+// Screen prices: part cost + $10 shipping + $69 labor, rounded up to end in 9. [name, standard, premium, budget]
+// Standard/premium: eBay parts (Dec 2026). Budget: Amazon incell LCD (Dec 2026); left out where none is sold or it would not save the customer money.
+const MODELS=[["iPhone 17 Pro Max",149,309,null],["iPhone 17 Pro",149,299,null],["iPhone 17",139,259,null],["iPhone Air",159,null,null],["iPhone 16 Pro Max",139,259,129],["iPhone 16 Pro",149,239,139],["iPhone 16 Plus",139,209,119],["iPhone 16",129,209,119],["iPhone 16e",139,159,119],["iPhone 15 Pro Max",139,269,119],["iPhone 15 Pro",139,229,119],["iPhone 15 Plus",149,189,119],["iPhone 15",139,189,109],["iPhone 14 Pro Max",139,269,119],["iPhone 14 Pro",139,229,119],["iPhone 14 Plus",139,189,109],["iPhone 14",139,149,109],["iPhone 13 Pro Max",139,239,109],["iPhone 13 Pro",139,199,109],["iPhone 13",139,149,109],["iPhone 13 mini",169,219,109],["iPhone 12 Pro Max",139,189,109],["iPhone 12 / 12 Pro",139,149,109],["iPhone 12 mini",109,149,null],["iPhone 11 Pro Max",129,159,109],["iPhone 11 Pro",139,149,109],["iPhone 11",99,129,null],["iPhone SE (2nd / 3rd gen)",109,119,99],["iPhone XR",109,119,99],["iPhone XS / XS Max / X",129,139,109]];
 // =====================================================
 
 const $=i=>document.getElementById(i);
@@ -367,22 +369,23 @@ $("qClear").addEventListener("click",()=>{st.sel=[];st.phoneSel=null;save();$("a
 // iPhone
 $("model").innerHTML=MODELS.map((m,i)=>`<option value="${i}">${m[0]}</option>`).join("");
 $("model").value=st.model;
+const GI={bud:3,std:1,prem:2},GN={bud:"budget LCD",std:"standard",prem:"premium"};
 function phone(){
-  const m=MODELS[st.model],g=st.grade==="prem"?2:1,p=m[g];
+  const m=MODELS[st.model],g=GI[st.grade]||1,p=m[g];
   document.querySelectorAll("#gradeSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===st.grade));
-  $("mName").textContent=m[0]+(p?(st.grade==="prem"?" · premium":" · standard"):"");
-  $("mPrice").textContent=p?"$"+p:"Ask us";
-  $("mTime").textContent=p?("About an hour if the part is in stock. If it has to be ordered, usually 2 to 5 days."):"Genuine screens for this model are hard to find. Email us for a quote and timing.";
-  const max=Math.max(...MODELS.map(x=>x[2]||0));
+  $("mName").textContent=m[0]+(p?" · "+GN[st.grade]:"");
+  $("mPrice").textContent=p?"$"+p:st.grade==="bud"?"Not offered":"Ask us";
+  $("mTime").textContent=p?("About an hour if the part is in stock. If it has to be ordered, usually 2 to 5 days."):st.grade==="bud"?"A budget screen isn't offered for this model. Try Standard.":"Genuine screens for this model are hard to find. Email us for a quote and timing.";
+  const max=Math.max(...MODELS.map(x=>x[g]||0));
   const near=MODELS.map((x,i)=>({x,i})).filter(o=>Math.abs(o.i-st.model)<=2&&o.x[g]);
   $("mBars").innerHTML=near.map(o=>`<div class="bar ${o.i===st.model?"me":""}"><span>${o.x[0]}</span><i><b style="width:${o.x[g]/max*100}%"></b></i><span>$${o.x[g]}</span></div>`).join("");
-  $("mBook").textContent=p?"Add to my quote":"Request a quote";
+  const noBud=!p&&st.grade==="bud";$("mBook").textContent=p?"Add to my quote":noBud?"Pick Standard or Premium":"Request a quote";$("mBook").disabled=noBud;
 }
 $("model").addEventListener("change",e=>{st.model=+e.target.value;save();phone()});
 $("gradeSeg").addEventListener("click",e=>{const g=e.target.dataset.g;if(g){st.grade=g;save();phone()}});
 $("mBook").addEventListener("click",()=>{
-  const m=MODELS[st.model],p=m[st.grade==="prem"?2:1];
-  st.phoneSel={t:`${m[0]} screen (${st.grade==="prem"?"premium":"standard"})`,p:p||0};save();quote();
+  const m=MODELS[st.model],p=m[GI[st.grade]||1];
+  st.phoneSel={t:`${m[0]} screen (${GN[st.grade]||"standard"})`,p:p||0};save();quote();
   $("bDevice").value="iPhone";location.hash="quote";
 });
 
