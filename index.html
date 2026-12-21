@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IT repair app</title>
+<meta name="claude:search" content="A mobile app for a local computer and phone repair business. Customers browse services like PC repair, virus removal, printer setup and iPhone screen replacement, look up a screen repair price by iPhone model, build a quote and send a booking request. Ice-blue and ink app screens with a bottom tab bar, like a repair shop's booking app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f4f8);--card:light-dark(#ffffff,#0c3242);--line:light-dark(#b9dce8,#1b4a5c);--soft:light-dark(#4b6b78,#9cc0cc);--hot:#ff2e7e;--deep:#06222e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,7vw,48px)}h2{font-size:clamp(26px,5vw,34px)}h3{font-size:19px}
+p{margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff;display:flex;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-left));padding-top:max(12px,env(safe-area-inset-top))}
+header .logo{width:36px;height:36px;border-radius:10px;background:var(--hot);display:grid;place-items:center;flex:none}
+header b{font-family:"Space Grotesk";font-size:18px;line-height:1.15}
+header a{margin-left:auto;color:#fff;text-decoration:none;font-weight:600;background:#ffffff1f;padding:10px 14px;border-radius:999px;white-space:nowrap}
+main{max-width:760px;margin:0 auto;padding:0 16px 110px}
+section[data-view]{display:none}section[data-view].on{display:block}
+.hero{margin:0 -16px;padding:28px 16px 24px;background:var(--deep);color:#fff;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:center}
+.hero p{color:#bfe3ee;margin-top:12px}
+.hero svg{width:100%;height:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:14px;border:0;background:var(--hot);color:#fff;font-weight:600;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.lead{margin:28px 0 12px;display:flex;justify-content:space-between;align-items:end;gap:12px}
+.lead a{color:var(--hot);font-weight:600;text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.svc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.svc .ic{width:44px;height:44px;border-radius:12px;background:var(--bg);display:grid;place-items:center}
+.svc .ic svg{width:26px;height:26px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.svc p{color:var(--soft);font-size:15px}
+.svc .price{font-family:"Space Grotesk";font-size:22px;margin-top:auto}
+.svc .price small{font-family:Inter;font-size:14px;color:var(--soft);font-weight:400}
+.svc label{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;cursor:pointer}
+.svc input[type=checkbox]{width:22px;height:22px;accent-color:var(--hot)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-top:8px}
+.steps div{border-top:3px solid var(--ink);padding-top:10px}
+.steps b{display:block;font-family:"Space Grotesk";font-size:18px}
+.steps span{color:var(--soft);font-size:15px}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:16px}
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field span{font-weight:600;font-size:15px}
+input,select,textarea{width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg)}
+textarea{min-height:96px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 12px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1 1 120px;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.quote{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.big{font-family:"Space Grotesk";font-size:clamp(36px,9vw,52px);line-height:1}
+.big.hot{color:var(--hot)}
+.bars{display:grid;gap:8px;margin-top:14px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--line)}
+.bar i b{display:block;height:100%;border-radius:6px;background:var(--ink)}
+.bar.me i b{background:var(--hot)}
+.phone{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;align-items:center}
+.phone svg{width:100%;height:auto}
+.out{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:14px;font-size:15px;margin:12px 0}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav a{display:grid;justify-items:center;gap:2px;padding:10px 4px;min-height:60px;color:var(--soft);text-decoration:none;font-size:13px;font-weight:600}
+nav a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav a.on{color:var(--hot)}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;display:none}
+@media(max-width:520px){header b{font-size:16px}header a{padding:10px 12px}#callTop .n{display:none}.hero{grid-template-columns:1fr}.hero svg{max-width:340px;margin:0 auto}.phone{grid-template-columns:84px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L4 16.8 7.2 20l5.3-5.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></div>
+  <b id="bizName">Josey's PC &amp; iPhone Repair</b>
+  <a id="callTop" href="tel:2673562619">Call<span class="n"> 267-356-2619</span></a>
+</header>
+
+<main>
+<!-- HOME -->
+<section data-view="home">
+  <div class="hero">
+    <div>
+      <h1>PC and iPhone repair, done right</h1>
+      <p>Virus removal, tune-ups, printer setup and screen replacements. Drop off, or we come to you.</p>
+      <div class="row">
+        <a class="btn" href="#book">Book a repair</a>
+        <a class="btn ghost" href="#iphone">Screen price</a>
+      </div>
+      <p id="heroContact" style="margin-top:16px;font-weight:600;color:#fff">267-356-2619 · LLJosey89@gmail.com</p>
+    </div>
+    <svg viewBox="0 0 360 260" role="img" aria-label="A laptop on a desk beside an iPhone with a cracked screen">
+      <defs>
+        <linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd8ee"/><stop offset="1" stop-color="#2a8fb0"/></linearGradient>
+        <linearGradient id="ph" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c3f4e"/><stop offset="1" stop-color="#0b2733"/></linearGradient>
+      </defs>
+      <ellipse cx="180" cy="236" rx="170" ry="14" fill="#031620"/>
+      <rect x="40" y="40" width="220" height="150" rx="12" fill="#c9d6db"/>
+      <rect x="40" y="40" width="220" height="150" rx="12" fill="none" stroke="#eef6f8" stroke-width="2"/>
+      <rect x="52" y="52" width="196" height="126" rx="4" fill="url(#scr)"/>
+      <rect x="64" y="66" width="90" height="10" rx="5" fill="#ffffffb0"/>
+      <rect x="64" y="86" width="140" height="8" rx="4" fill="#ffffff70"/>
+      <rect x="64" y="100" width="120" height="8" rx="4" fill="#ffffff70"/>
+      <circle cx="210" cy="140" r="22" fill="#06222e"/>
+      <path d="M200 140l7 7 13-14" stroke="#ff2e7e" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M18 190h264l-14 30H32z" fill="#aebdc3"/>
+      <path d="M18 190h264l-3 6H21z" fill="#e3edf0"/>
+      <rect x="128" y="198" width="44" height="6" rx="3" fill="#8da1a8"/>
+      <g transform="translate(272 78) rotate(8)">
+        <rect x="0" y="0" width="74" height="148" rx="14" fill="#d5e0e4"/>
+        <rect x="4" y="4" width="66" height="140" rx="11" fill="url(#ph)"/>
+        <rect x="26" y="9" width="22" height="7" rx="3.5" fill="#000"/>
+        <path d="M44 70l-12 14 10 6-16 22M44 70l18-8M44 70l6 20 14 4M32 84l-20-6" stroke="#bfe3ee" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <path d="M70 120l-12 10-36-2" stroke="#ffffff22" stroke-width="10"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="lead"><h2>Popular services</h2><a href="#services">See all</a></div>
+  <div class="grid" id="homeSvcs"></div>
+
+  <div class="lead"><h2>How it works</h2></div>
+  <div class="steps">
+    <div><b>Request</b><span>Pick services and send us your booking request.</span></div>
+    <div><b>Diagnose</b><span>We confirm the problem and the price before any work.</span></div>
+    <div><b>Repair</b><span>Most PC jobs same or next day; screens often within the hour.</span></div>
+    <div><b>Pick up</b><span>Pay when it's done and tested.</span></div>
+  </div>
+  <p class="note">Prices are labor unless noted. Parts are quoted before any work starts.</p>
+</section>
+
+<!-- SERVICES / QUOTE -->
+<section data-view="services">
+  <div class="lead"><h2>Services and quote</h2></div>
+  <p style="color:var(--soft)">Tick what you need. Your estimate updates below and carries into your booking.</p>
+  <div class="grid" id="allSvcs" style="margin-top:14px"></div>
+  <div class="panel">
+    <div class="seg" id="whereSeg" role="group" aria-label="Where">
+      <button type="button" data-where="shop" aria-pressed="true">Drop off at shop</button>
+      <button type="button" data-where="onsite" aria-pressed="false">On-site visit</button>
+    </div>
+    <div class="quote"><span>Estimated total</span><span class="big hot" id="qTotal">$0</span></div>
+    <p class="note" id="qNote">Final price is confirmed after diagnosis. Parts are extra unless listed.</p>
+    <div class="row"><a class="btn" href="#book">Book these services</a><button class="btn ghost" type="button" id="qClear">Clear</button></div>
+  </div>
+</section>
+
+<!-- IPHONE -->
+<section data-view="iphone">
+  <div class="lead"><h2>iPhone screen repair</h2></div>
+  <div class="panel">
+    <div class="phone">
+      <svg viewBox="0 0 80 160" aria-hidden="true"><rect x="2" y="2" width="76" height="156" rx="16" fill="#c9d6db"/><rect x="6" y="6" width="68" height="148" rx="12" fill="#0b2733"/><rect x="28" y="12" width="24" height="7" rx="3.5" fill="#000"/><path d="M46 74l-12 14 10 6-16 22M46 74l18-8M46 74l6 20 14 4M34 88l-22-6" stroke="#bfe3ee" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+      <div>
+        <label class="field"><span>Your model</span>
+          <select id="model"></select>
+        </label>
+        <div class="seg" id="gradeSeg" role="group" aria-label="Screen quality">
+          <button type="button" data-g="std" aria-pressed="true">Standard</button>
+          <button type="button" data-g="prem" aria-pressed="false">Premium (genuine Apple)</button>
+        </div>
+      </div>
+    </div>
+    <div class="quote"><span id="mName">Price</span><span class="big hot" id="mPrice">$0</span></div>
+    <p id="mTime" style="color:var(--soft)"></p>
+    <div class="bars" id="mBars"></div>
+    <div class="row"><button class="btn" type="button" id="mBook">Book this repair</button></div>
+    <p class="note">Standard uses a quality aftermarket screen. Premium uses a genuine Apple screen. Models not listed, or with Face ID or back-glass damage, are quoted after inspection.</p>
+  </div>
+</section>
+
+<!-- BOOK -->
+<section data-view="book">
+  <div class="lead"><h2>Book a repair</h2></div>
+  <form class="panel" id="bookForm" novalidate>
+    <div class="two">
+      <label class="field"><span>Your name</span><input id="bName" autocomplete="name" required></label>
+      <label class="field"><span>Phone</span><input id="bPhone" type="tel" autocomplete="tel" required></label>
+    </div>
+    <div class="two">
+      <label class="field"><span>Email (optional)</span><input id="bEmail" type="email" autocomplete="email"></label>
+      <label class="field"><span>Device</span>
+        <select id="bDevice"><option>Windows desktop</option><option>Windows laptop</option><option>Mac</option><option>iPhone</option><option>Printer</option><option>Other</option></select></label>
+    </div>
+    <label class="field"><span>Services</span><input id="bSvcs" readonly placeholder="Pick on the Services tab, or describe below"></label>
+    <label class="field"><span>What's going on?</span><textarea id="bIssue" placeholder="For example: laptop is slow and shows pop-ups since yesterday"></textarea></label>
+    <div class="two">
+      <label class="field"><span>Preferred date</span><input id="bDate" type="date"></label>
+      <label class="field"><span>Time</span>
+        <select id="bTime"><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>
+    </div>
+    <label class="field"><span>Address (on-site visits only)</span><input id="bAddr" autocomplete="street-address"></label>
+    <p id="bErr" style="color:var(--hot);font-weight:600;display:none">Please add your name and phone number.</p>
+    <button class="btn" type="submit" style="width:100%">Create booking request</button>
+  </form>
+
+  <div class="panel" id="bOut" style="display:none">
+    <h3>Your request is ready to send</h3>
+    <p style="color:var(--soft);margin-top:6px">Send it by text or email, or copy it. It isn't sent until you do.</p>
+    <div class="out" id="bText"></div>
+    <div class="row">
+      <a class="btn" id="bSms" href="#">Text it</a>
+      <a class="btn ghost" id="bMail" href="#">Email it</a>
+      <button class="btn ghost" type="button" id="bCopy">Copy</button>
+    </div>
+    <p class="note" id="bContact"></p>
+  </div>
+</section>
+</main>
+
+<nav>
+  <a href="#home" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+  <a href="#services" data-tab="services"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Services</a>
+  <a href="#iphone" data-tab="iphone"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>iPhone</a>
+  <a href="#book" data-tab="book"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Book</a>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+// ===== Edit your business details and prices here =====
+const BIZ={name:"Josey's PC & iPhone Repair",phone:"267-356-2619",email:"LLJosey89@gmail.com",onsiteFee:49};
+const ICONS={
+  pc:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  bug:'<path d="M8 8a4 4 0 0 1 8 0v6a4 4 0 0 1-8 0z"/><path d="M4 12h4M16 12h4M5 6l3 2M19 6l-3 2M5 18l3-2M19 18l-3-2"/>',
+  print:'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+  speed:'<path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4-5"/>',
+  drive:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="16" cy="12" r="1.5"/><path d="M6 12h6"/>',
+  wifi:'<path d="M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1"/>',
+  phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
+  box:'<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'
+};
+const SVCS=[
+  {id:"diag",ic:"pc",t:"PC diagnosis",d:"Find out exactly what's wrong. The $39 is credited toward the repair if you go ahead.",p:39,pop:1},
+  {id:"virus",ic:"bug",t:"Virus and malware removal",d:"Full scan, removal of viruses, pop-ups and adware, then protection set up.",p:99,pop:1},
+  {id:"tune",ic:"speed",t:"Speed-up tune-up",d:"Startup clean-up, updates, junk removal and health check.",p:79,pop:1},
+  {id:"printer",ic:"print",t:"Printer installation",d:"Drivers, Wi-Fi or USB setup, test print, and scanning set up on your devices.",p:59,pop:1},
+  {id:"os",ic:"shield",t:"Windows reinstall",d:"Clean install with drivers and updates. Back up first with data transfer.",p:129},
+  {id:"data",ic:"drive",t:"Data backup and transfer",d:"Move files, photos and email to a new PC or external drive.",p:79},
+  {id:"hw",ic:"box",t:"Hardware upgrade",d:"SSD, RAM, power supply or fan install. Labour only, parts extra.",p:69,from:1},
+  {id:"net",ic:"wifi",t:"Wi-Fi and network setup",d:"Router setup, dead zones, secure passwords and device connections.",p:79},
+  {id:"screen",ic:"phone",t:"iPhone screen repair",d:"Price depends on your model. Check the iPhone tab.",p:null,pop:1}
+];
+// Screen prices: eBay part cost (Dec 2026) + $10 shipping + $69 labor, rounded up to end in 9. [standard, premium]
+const MODELS=[["iPhone 17 Pro Max",149,309],["iPhone 17 Pro",149,299],["iPhone 17",139,259],["iPhone Air",159,null],["iPhone 16 Pro Max",139,259],["iPhone 16 Pro",149,239],["iPhone 16 Plus",139,209],["iPhone 16",129,209],["iPhone 16e",139,159],["iPhone 15 Pro Max",139,269],["iPhone 15 Pro",139,229],["iPhone 15 Plus",149,189],["iPhone 15",139,189],["iPhone 14 Pro Max",139,269],["iPhone 14 Pro",139,229],["iPhone 14 Plus",139,189],["iPhone 14",139,149],["iPhone 13 Pro Max",139,239],["iPhone 13 Pro",139,199],["iPhone 13",139,149],["iPhone 13 mini",169,219],["iPhone 12 Pro Max",139,189],["iPhone 12 / 12 Pro",139,149],["iPhone 12 mini",109,149],["iPhone 11 Pro Max",129,159],["iPhone 11 Pro",139,149],["iPhone 11",99,129],["iPhone SE (2nd / 3rd gen)",109,119],["iPhone XR",109,119],["iPhone XS / XS Max / X",129,139]];
+// =====================================================
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let st={sel:[],where:"shop",model:6,grade:"std",phoneSel:null};
+try{Object.assign(st,JSON.parse(localStorage.getItem("itapp")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("itapp",JSON.stringify(st))}catch(e){}};
+
+$("bizName").textContent=BIZ.name;
+$("callTop").querySelector(".n").textContent=" "+BIZ.phone;
+$("callTop").href="tel:"+BIZ.phone.replace(/\D/g,"");
+
+const priceTxt=s=>s.p==null?'<div class="price">By model</div>':`<div class="price">${s.from?"from ":""}$${s.p}</div>`;
+const card=(s,pick)=>`<div class="svc"><div class="ic"><svg viewBox="0 0 24 24">${ICONS[s.ic]}</svg></div><h3>${s.t}</h3><p>${s.d}</p>${priceTxt(s)}${pick?(s.p==null?`<a class="btn ghost" href="#iphone">Check my model</a>`:`<label><input type="checkbox" data-s="${s.id}" ${st.sel.includes(s.id)?"checked":""}> Add to quote</label>`):""}</div>`;
+$("homeSvcs").innerHTML=SVCS.filter(s=>s.pop).map(s=>card(s,0)).join("");
+$("allSvcs").innerHTML=SVCS.map(s=>card(s,1)).join("");
+
+function chosen(){
+  const list=SVCS.filter(s=>st.sel.includes(s.id)).map(s=>({t:s.t,p:s.p,from:s.from}));
+  if(st.phoneSel)list.push(st.phoneSel);
+  return list;
+}
+function quote(){
+  const list=chosen();
+  let total=list.reduce((a,s)=>a+(s.p||0),0);
+  if(st.where==="onsite"&&list.length)total+=BIZ.onsiteFee;
+  $("qTotal").textContent="$"+total;
+  $("qNote").textContent=(st.where==="onsite"?`Includes $${BIZ.onsiteFee} on-site visit fee. `:"")+"Final price is confirmed after diagnosis. Parts are extra unless listed.";
+  document.querySelectorAll("#whereSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.where===st.where));
+  $("bSvcs").value=list.map(s=>s.t).join(", ");
+  return total;
+}
+$("allSvcs").addEventListener("change",e=>{
+  const id=e.target.dataset.s;if(!id)return;
+  st.sel=e.target.checked?[...new Set([...st.sel,id])]:st.sel.filter(x=>x!==id);save();quote();
+});
+$("whereSeg").addEventListener("click",e=>{const w=e.target.dataset.where;if(w){st.where=w;save();quote()}});
+$("qClear").addEventListener("click",()=>{st.sel=[];st.phoneSel=null;save();$("allSvcs").querySelectorAll("input").forEach(i=>i.checked=false);quote()});
+
+// iPhone
+$("model").innerHTML=MODELS.map((m,i)=>`<option value="${i}">${m[0]}</option>`).join("");
+$("model").value=st.model;
+function phone(){
+  const m=MODELS[st.model],g=st.grade==="prem"?2:1,p=m[g];
+  document.querySelectorAll("#gradeSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===st.grade));
+  $("mName").textContent=m[0]+(p?(st.grade==="prem"?" · premium":" · standard"):"");
+  $("mPrice").textContent=p?"$"+p:"Call us";
+  $("mTime").textContent=p?("About an hour if the part is in stock. If it has to be ordered, usually 2 to 5 days."):"Genuine screens for this model are hard to find. Call for a quote and timing.";
+  const max=Math.max(...MODELS.map(x=>x[2]||0));
+  const near=MODELS.map((x,i)=>({x,i})).filter(o=>Math.abs(o.i-st.model)<=2&&o.x[g]);
+  $("mBars").innerHTML=near.map(o=>`<div class="bar ${o.i===st.model?"me":""}"><span>${o.x[0]}</span><i><b style="width:${o.x[g]/max*100}%"></b></i><span>$${o.x[g]}</span></div>`).join("");
+  $("mBook").textContent=p?"Add to booking":"Request a quote";
+}
+$("model").addEventListener("change",e=>{st.model=+e.target.value;save();phone()});
+$("gradeSeg").addEventListener("click",e=>{const g=e.target.dataset.g;if(g){st.grade=g;save();phone()}});
+$("mBook").addEventListener("click",()=>{
+  const m=MODELS[st.model],p=m[st.grade==="prem"?2:1];
+  st.phoneSel={t:`${m[0]} screen (${st.grade==="prem"?"premium":"standard"})`,p:p||0};save();quote();
+  $("bDevice").value="iPhone";location.hash="book";
+});
+
+// Booking
+const today=new Date(),pad=n=>String(n).padStart(2,"0");
+$("bDate").min=`${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
+let msg="";
+$("bookForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const n=$("bName").value.trim(),ph=$("bPhone").value.trim();
+  $("bErr").style.display=n&&ph?"none":"block";if(!n||!ph)return;
+  const total=quote(),list=chosen();
+  msg=[`Repair request for ${BIZ.name}`,`Name: ${n}`,`Phone: ${ph}`,$("bEmail").value.trim()&&`Email: ${$("bEmail").value.trim()}`,`Device: ${$("bDevice").value}`,
+    list.length&&`Services: ${list.map(s=>s.t+(s.p?` ($${s.from?"from ":""}${s.p})`:"")).join(", ")}`,
+    `Where: ${st.where==="onsite"?"On-site visit":"Drop off at shop"}`,$("bAddr").value.trim()&&`Address: ${$("bAddr").value.trim()}`,
+    `Preferred: ${$("bDate").value||"Any day"}, ${$("bTime").value}`,$("bIssue").value.trim()&&`Issue: ${$("bIssue").value.trim()}`,
+    list.length&&`Estimate: $${total}`].filter(Boolean).join("\n");
+  $("bText").textContent=msg;
+  const num=BIZ.phone.replace(/\D/g,"");
+  $("bSms").href=`sms:${num}?&body=${encodeURIComponent(msg)}`;
+  $("bMail").href=`mailto:${BIZ.email}?subject=${encodeURIComponent("Repair request from "+n)}&body=${encodeURIComponent(msg)}`;
+  $("bContact").textContent=`If the buttons don't open your apps, text ${BIZ.phone} or email ${BIZ.email}.`;
+  $("bOut").style.display="block";$("bOut").scrollIntoView({behavior:"smooth"});
+});
+const toast=t=>{$("toast").textContent=t;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",1800)};
+$("bCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(msg);toast("Copied")}catch(e){toast("Select the text to copy it")}});
+
+// Routing
+function route(){
+  const v=(location.hash.slice(1))||"home";
+  const ok=["home","services","iphone","book"].includes(v)?v:"home";
+  document.querySelectorAll("section[data-view]").forEach(s=>s.classList.toggle("on",s.dataset.view===ok));
+  document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.tab===ok));
+  window.scrollTo(0,0);
+}
+addEventListener("hashchange",route);
+route();quote();phone();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#bookForm input:not([readonly]),#bookForm textarea,#bookForm select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
