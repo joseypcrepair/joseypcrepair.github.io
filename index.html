@@ -140,13 +140,13 @@ nav a.on{color:var(--hot)}
   <p style="color:var(--soft)">Tick what you need. Your estimate updates below and carries into your booking.</p>
   <div class="grid" id="allSvcs" style="margin-top:14px"></div>
   <div class="panel">
-    <div class="seg" id="whereSeg" role="group" aria-label="Where">
+    <div class="seg wseg" id="whereSeg" role="group" aria-label="Where">
       <button type="button" data-where="shop" aria-pressed="true">Drop off at shop</button>
       <button type="button" data-where="onsite" aria-pressed="false">On-site visit</button>
     </div>
     <label class="field" id="distWrap" style="margin-top:14px;display:none"><span>Your ZIP code</span>
-      <input id="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="For example 19020"></label>
-    <p id="zipOut" style="font-weight:600;margin:-4px 0 6px"></p>
+      <input id="zip" class="zipIn" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="For example 19020"></label>
+    <p id="zipOut" class="zipMsg" style="font-weight:600;margin:-4px 0 6px"></p>
     <div class="quote"><span>Estimated total</span><span class="big hot" id="qTotal">$0</span></div>
     <p class="note" id="qNote">Final price is confirmed after diagnosis. Parts are extra unless listed.</p>
     <div class="row"><a class="btn" href="#book">Book these services</a><button class="btn ghost" type="button" id="qClear">Clear</button></div>
@@ -197,7 +197,18 @@ nav a.on{color:var(--hot)}
       <label class="field"><span>Time</span>
         <select id="bTime"><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>
     </div>
-    <label class="field"><span>Address (on-site visits only)</span><input id="bAddr" autocomplete="street-address"></label>
+    <div class="field"><span>Drop off or on-site?</span>
+      <div class="seg wseg" id="bWhereSeg" role="group" aria-label="Where">
+        <button type="button" data-where="shop" aria-pressed="true">Drop off at shop</button>
+        <button type="button" data-where="onsite" aria-pressed="false">On-site visit</button>
+      </div></div>
+    <div id="bOn" style="display:none">
+      <div class="two">
+        <label class="field"><span>ZIP code</span><input id="bZip" class="zipIn" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="For example 19020"></label>
+        <label class="field"><span>Street address</span><input id="bAddr" autocomplete="street-address"></label>
+      </div>
+      <p class="zipMsg" style="font-weight:600;margin:-4px 0 14px"></p>
+    </div>
     <p id="bErr" style="color:var(--hot);font-weight:600;display:none">Please add your name and phone number.</p>
     <button class="btn" type="submit" style="width:100%">Create booking request</button>
   </form>
@@ -292,10 +303,13 @@ function quote(){
   if(on&&list.length)total+=BIZ.onsiteFee+(t.fee||0);
   $("distWrap").style.display=on?"grid":"none";
   $("zipOut").style.display=on?"block":"none";
-  $("zipOut").textContent=t.state==="ok"?`${t.place}: ${t.mi<2?"right in our area":`about ${t.mi} miles`}. ${t.fee?`+$${t.fee} travel`:"No extra travel fee"}.`:t.state==="far"?`${t.place?t.place+": about "+t.mi+" miles. ":""}That's outside our 30-mile area. Call ${BIZ.phone} for the travel charge.`:`$${BIZ.onsiteFee} covers 10 miles from ${BIZ.base}. Enter your ZIP to check.`;
+  $("bOn").style.display=on?"block":"none";
+  document.querySelectorAll(".zipIn").forEach(i=>{if(i!==document.activeElement)i.value=st.zip||""});
+  const zmsg=t.state==="ok"?`${t.place}: ${t.mi<2?"right in our area":`about ${t.mi} miles`}. ${t.fee?`+$${t.fee} travel`:"No extra travel fee"}.`:t.state==="far"?`${t.place?t.place+": about "+t.mi+" miles. ":""}That's outside our 30-mile area. Call ${BIZ.phone} for the travel charge.`:`$${BIZ.onsiteFee} covers 10 miles from ${BIZ.base}. Enter your ZIP to check.`;
   $("qTotal").textContent="$"+total;
   $("qNote").textContent=(on?`Includes $${BIZ.onsiteFee} on-site fee${t.fee?` + $${t.fee} travel`:""}. Miles are estimates. `:"")+"Final price is confirmed after diagnosis. Parts are extra unless listed.";
-  document.querySelectorAll("#whereSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.where===st.where));
+  document.querySelectorAll(".zipMsg").forEach(m=>m.textContent=zmsg);
+  document.querySelectorAll(".wseg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.where===st.where));
   $("bSvcs").value=list.map(s=>s.t).join(", ");
   return total;
 }
@@ -303,9 +317,8 @@ $("allSvcs").addEventListener("change",e=>{
   const id=e.target.dataset.s;if(!id)return;
   st.sel=e.target.checked?[...new Set([...st.sel,id])]:st.sel.filter(x=>x!==id);save();quote();
 });
-$("zip").value=st.zip||"";
-$("zip").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,5);st.zip=e.target.value;save();quote()});
-$("whereSeg").addEventListener("click",e=>{const w=e.target.dataset.where;if(w){st.where=w;save();quote()}});
+document.querySelectorAll(".zipIn").forEach(i=>i.addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,5);st.zip=e.target.value;save();quote()}));
+document.querySelectorAll(".wseg").forEach(g=>g.addEventListener("click",e=>{const w=e.target.dataset.where;if(w){st.where=w;save();quote()}}));
 $("qClear").addEventListener("click",()=>{st.sel=[];st.phoneSel=null;save();$("allSvcs").querySelectorAll("input").forEach(i=>i.checked=false);quote()});
 
 // iPhone
@@ -334,14 +347,17 @@ $("mBook").addEventListener("click",()=>{
 const today=new Date(),pad=n=>String(n).padStart(2,"0");
 $("bDate").min=`${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
 let msg="";
+$("bookForm").addEventListener("input",()=>$("bErr").style.display="none");
 $("bookForm").addEventListener("submit",e=>{
   e.preventDefault();
   const n=$("bName").value.trim(),ph=$("bPhone").value.trim();
-  $("bErr").style.display=n&&ph?"none":"block";if(!n||!ph)return;
+  const zipBad=st.where==="onsite"&&!/^\d{5}$/.test(st.zip||"");
+  $("bErr").textContent=!n||!ph?"Please add your name and phone number.":"Please add your 5-digit ZIP code for an on-site visit.";
+  $("bErr").style.display=n&&ph&&!zipBad?"none":"block";if(!n||!ph||zipBad)return;
   const total=quote(),list=chosen();
   msg=[`Repair request for ${BIZ.name}`,`Name: ${n}`,`Phone: ${ph}`,$("bEmail").value.trim()&&`Email: ${$("bEmail").value.trim()}`,`Device: ${$("bDevice").value}`,
     list.length&&`Services: ${list.map(s=>s.t+(s.p?` ($${s.from?"from ":""}${s.p})`:"")).join(", ")}`,
-    `Where: ${st.where==="onsite"?`On-site visit, ZIP ${st.zip||"not given"}${travel(st.zip).mi!=null?` (about ${travel(st.zip).mi} miles)`:""}`:"Drop off at shop"}`,$("bAddr").value.trim()&&`Address: ${$("bAddr").value.trim()}`,
+    `Where: ${st.where==="onsite"?`On-site visit, ZIP ${st.zip||"not given"}${travel(st.zip).mi!=null?` (about ${travel(st.zip).mi} miles)`:""}, visit fee $${BIZ.onsiteFee}${travel(st.zip).fee?` + $${travel(st.zip).fee} travel`:travel(st.zip).state==="far"?" + travel to be quoted":""}`:"Drop off at shop"}`,$("bAddr").value.trim()&&`Address: ${$("bAddr").value.trim()}`,
     `Preferred: ${$("bDate").value||"Any day"}, ${$("bTime").value}`,$("bIssue").value.trim()&&`Issue: ${$("bIssue").value.trim()}`,
     list.length&&`Estimate: $${total}`].filter(Boolean).join("\n");
   $("bText").textContent=msg;
