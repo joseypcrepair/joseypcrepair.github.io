@@ -66,7 +66,14 @@ textarea{min-height:96px;resize:vertical}
 .phone{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;align-items:center}
 .phone svg{width:100%;height:auto}
 .out{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:14px;font-size:15px;margin:12px 0}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+.qbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.line{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.line span:first-child{flex:1}
+.line b{font-family:"Space Grotesk";font-size:18px;white-space:nowrap}
+.line button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-size:20px;line-height:1;flex:none}
+.fee{display:flex;justify-content:space-between;gap:10px;padding:6px 0;color:var(--soft)}
+nav a{position:relative}nav a .badge{position:absolute;top:4px;left:calc(50% + 6px);min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--hot);color:#fff;font-size:12px;line-height:20px;text-align:center}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
 nav a{display:grid;justify-items:center;gap:2px;padding:10px 4px;min-height:60px;color:var(--soft);text-decoration:none;font-size:13px;font-weight:600}
 nav a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav a.on{color:var(--hot)}
@@ -134,22 +141,37 @@ nav a.on{color:var(--hot)}
   <p class="note">Prices are labor unless noted. Parts are quoted before any work starts.</p>
 </section>
 
-<!-- SERVICES / QUOTE -->
+<!-- SERVICES -->
 <section data-view="services">
-  <div class="lead"><h2>Services and quote</h2></div>
-  <p style="color:var(--soft)">Tick what you need. Your estimate updates below and carries into your booking.</p>
+  <div class="lead"><h2>Services</h2></div>
+  <p style="color:var(--soft)">Tick what you need. Everything you pick goes on your quote.</p>
   <div class="grid" id="allSvcs" style="margin-top:14px"></div>
+  <div class="panel qbar"><div><b id="sCount">Nothing picked yet</b><br><span id="sTotal" style="color:var(--soft)">Pick services above</span></div><a class="btn" href="#quote">See my quote</a></div>
+</section>
+
+<!-- QUOTE -->
+<section data-view="quote">
+  <div class="lead"><h2>Your quote</h2></div>
   <div class="panel">
-    <div class="seg wseg" id="whereSeg" role="group" aria-label="Where">
+    <div id="qLines"></div>
+    <div id="qEmpty">
+      <p style="color:var(--soft)">Nothing on your quote yet.</p>
+      <div class="row" style="margin-top:12px"><a class="btn" href="#services">Pick PC services</a><a class="btn ghost" href="#iphone">Check iPhone screen price</a></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Drop off or on-site?</h3>
+    <div class="seg wseg" id="whereSeg" role="group" aria-label="Where" style="margin-top:12px">
       <button type="button" data-where="shop" aria-pressed="true">Drop off at shop</button>
       <button type="button" data-where="onsite" aria-pressed="false">On-site visit</button>
     </div>
     <label class="field" id="distWrap" style="margin-top:14px;display:none"><span>Your ZIP code</span>
       <input id="zip" class="zipIn" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="For example 19020"></label>
     <p id="zipOut" class="zipMsg" style="font-weight:600;margin:-4px 0 6px"></p>
+    <div id="qFees"></div>
     <div class="quote"><span>Estimated total</span><span class="big hot" id="qTotal">$0</span></div>
     <p class="note" id="qNote">Final price is confirmed after diagnosis. Parts are extra unless listed.</p>
-    <div class="row"><a class="btn" href="#book">Book these services</a><button class="btn ghost" type="button" id="qClear">Clear</button></div>
+    <div class="row"><a class="btn" href="#book">Book this quote</a><button class="btn ghost" type="button" id="qCopy">Copy quote</button><button class="btn ghost" type="button" id="qClear">Clear</button></div>
   </div>
 </section>
 
@@ -231,6 +253,7 @@ nav a.on{color:var(--hot)}
   <a href="#home" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
   <a href="#services" data-tab="services"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Services</a>
   <a href="#iphone" data-tab="iphone"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>iPhone</a>
+  <a href="#quote" data-tab="quote"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>Quote<span class="badge" id="qBadge" hidden></span></a>
   <a href="#book" data-tab="book"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Book</a>
 </nav>
 <div class="toast" id="toast"></div>
@@ -292,7 +315,7 @@ $("homeSvcs").innerHTML=SVCS.filter(s=>s.pop).map(s=>card(s,0)).join("");
 $("allSvcs").innerHTML=SVCS.map(s=>card(s,1)).join("");
 
 function chosen(){
-  const list=SVCS.filter(s=>st.sel.includes(s.id)).map(s=>({t:s.t,p:s.p,from:s.from}));
+  const list=SVCS.filter(s=>st.sel.includes(s.id)).map(s=>({id:s.id,t:s.t,p:s.p,from:s.from}));
   if(st.phoneSel)list.push(st.phoneSel);
   return list;
 }
@@ -307,6 +330,13 @@ function quote(){
   document.querySelectorAll(".zipIn").forEach(i=>{if(i!==document.activeElement)i.value=st.zip||""});
   const zmsg=t.state==="ok"?`${t.place}: ${t.mi<2?"right in our area":`about ${t.mi} miles`}. ${t.fee?`+$${t.fee} travel`:"No extra travel fee"}.`:t.state==="far"?`${t.place?t.place+": about "+t.mi+" miles. ":""}That's outside our 30-mile area. Call ${BIZ.phone} for the travel charge.`:`$${BIZ.onsiteFee} covers 10 miles from ${BIZ.base}. Enter your ZIP to check.`;
   $("qTotal").textContent="$"+total;
+  const sub=list.reduce((a,s)=>a+(s.p||0),0);
+  $("qLines").innerHTML=list.map(s=>`<div class="line"><span>${esc(s.t)}</span><b>${s.p?(s.from?"from ":"")+"$"+s.p:"Quote"}</b><button type="button" data-rm="${s.id||"phone"}" aria-label="Remove ${esc(s.t)}">×</button></div>`).join("");
+  $("qEmpty").style.display=list.length?"none":"block";
+  $("qFees").innerHTML=on&&list.length?`<div class="fee"><span>On-site visit fee</span><span>$${BIZ.onsiteFee}</span></div>`+(t.fee?`<div class="fee"><span>Travel (${t.mi} miles)</span><span>$${t.fee}</span></div>`:t.state==="far"?`<div class="fee"><span>Travel</span><span>Call us</span></div>`:""):"";
+  $("qBadge").hidden=!list.length;$("qBadge").textContent=list.length;
+  $("sCount").textContent=list.length?`${list.length} item${list.length>1?"s":""} on your quote`:"Nothing picked yet";
+  $("sTotal").textContent=list.length?`Parts and labor so far: $${sub}`:"Pick services above";
   $("qNote").textContent=(on?`Includes $${BIZ.onsiteFee} on-site fee${t.fee?` + $${t.fee} travel`:""}. Miles are estimates. `:"")+"Final price is confirmed after diagnosis. Parts are extra unless listed.";
   document.querySelectorAll(".zipMsg").forEach(m=>m.textContent=zmsg);
   document.querySelectorAll(".wseg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.where===st.where));
@@ -319,6 +349,18 @@ $("allSvcs").addEventListener("change",e=>{
 });
 document.querySelectorAll(".zipIn").forEach(i=>i.addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,5);st.zip=e.target.value;save();quote()}));
 document.querySelectorAll(".wseg").forEach(g=>g.addEventListener("click",e=>{const w=e.target.dataset.where;if(w){st.where=w;save();quote()}}));
+$("qLines").addEventListener("click",e=>{
+  const r=e.target.closest("[data-rm]")?.dataset.rm;if(!r)return;
+  if(r==="phone")st.phoneSel=null;else{st.sel=st.sel.filter(x=>x!==r);const c=$("allSvcs").querySelector(`[data-s="${r}"]`);if(c)c.checked=false}
+  save();quote();
+});
+$("qCopy").addEventListener("click",async()=>{
+  const list=chosen(),total=quote(),on=st.where==="onsite",t=travel(st.zip);
+  const txt=[`Quote from ${BIZ.name}`,...list.map(s=>`- ${s.t}: ${s.p?(s.from?"from ":"")+"$"+s.p:"to be quoted"}`),
+    on&&list.length&&`- On-site visit fee: $${BIZ.onsiteFee}`,on&&t.fee&&`- Travel (${t.mi} miles): $${t.fee}`,
+    `Estimated total: $${total}`,"Final price is confirmed after diagnosis. Parts are extra unless listed.",`${BIZ.phone} · ${BIZ.email}`].filter(Boolean).join("\n");
+  try{await navigator.clipboard.writeText(txt);toast("Quote copied")}catch(err){toast("Couldn't copy on this device")}
+});
 $("qClear").addEventListener("click",()=>{st.sel=[];st.phoneSel=null;save();$("allSvcs").querySelectorAll("input").forEach(i=>i.checked=false);quote()});
 
 // iPhone
@@ -333,14 +375,14 @@ function phone(){
   const max=Math.max(...MODELS.map(x=>x[2]||0));
   const near=MODELS.map((x,i)=>({x,i})).filter(o=>Math.abs(o.i-st.model)<=2&&o.x[g]);
   $("mBars").innerHTML=near.map(o=>`<div class="bar ${o.i===st.model?"me":""}"><span>${o.x[0]}</span><i><b style="width:${o.x[g]/max*100}%"></b></i><span>$${o.x[g]}</span></div>`).join("");
-  $("mBook").textContent=p?"Add to booking":"Request a quote";
+  $("mBook").textContent=p?"Add to my quote":"Request a quote";
 }
 $("model").addEventListener("change",e=>{st.model=+e.target.value;save();phone()});
 $("gradeSeg").addEventListener("click",e=>{const g=e.target.dataset.g;if(g){st.grade=g;save();phone()}});
 $("mBook").addEventListener("click",()=>{
   const m=MODELS[st.model],p=m[st.grade==="prem"?2:1];
   st.phoneSel={t:`${m[0]} screen (${st.grade==="prem"?"premium":"standard"})`,p:p||0};save();quote();
-  $("bDevice").value="iPhone";location.hash="book";
+  $("bDevice").value="iPhone";location.hash="quote";
 });
 
 // Booking
@@ -373,7 +415,7 @@ $("bCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writ
 // Routing
 function route(){
   const v=(location.hash.slice(1))||"home";
-  const ok=["home","services","iphone","book"].includes(v)?v:"home";
+  const ok=["home","services","iphone","quote","book"].includes(v)?v:"home";
   document.querySelectorAll("section[data-view]").forEach(s=>s.classList.toggle("on",s.dataset.view===ok));
   document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.tab===ok));
   window.scrollTo(0,0);
