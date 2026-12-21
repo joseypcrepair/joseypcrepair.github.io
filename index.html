@@ -237,10 +237,11 @@ nav a.on{color:var(--hot)}
 
   <div class="panel" id="bOut" style="display:none">
     <h3>Your request is ready to send</h3>
-    <p style="color:var(--soft);margin-top:6px">Send it by email, or copy it and send it however you like. It isn't sent until you do.</p>
+    <p style="color:var(--soft);margin-top:6px">Send it by text or email, or copy it. It isn't sent until you do.</p>
     <div class="out" id="bText"></div>
     <div class="row">
-      <a class="btn" id="bMail" href="#">Email it</a>
+      <a class="btn" id="bSms" href="#">Text it</a>
+      <a class="btn ghost" id="bMail" href="#">Email it</a>
       <button class="btn ghost" type="button" id="bCopy">Copy</button>
     </div>
     <p class="note" id="bContact"></p>
@@ -260,7 +261,7 @@ nav a.on{color:var(--hot)}
 <script>
 {
 // ===== Edit your business details and prices here =====
-const BIZ={name:"Josey's PC & iPhone Repair",email:"LLJosey89@gmail.com",onsiteFee:49,base:"Bensalem, PA 19020"};
+const BIZ={name:"Josey's PC & iPhone Repair",email:"LLJosey89@gmail.com",textTo:"2673562619",onsiteFee:49,base:"Bensalem, PA 19020"};
 // On-site travel: $49 covers 10 miles. Beyond that, about $1.50 per extra mile (round trip at the 2026 IRS rate), rounded.
 // Travel fee by estimated driving miles: [up to miles, fee]. Over 30 miles = quoted by email.
 const BANDS=[[10,0],[15,10],[20,15],[30,30]];
@@ -401,8 +402,9 @@ $("bookForm").addEventListener("submit",e=>{
     `Preferred: ${$("bDate").value||"Any day"}, ${$("bTime").value}`,$("bIssue").value.trim()&&`Issue: ${$("bIssue").value.trim()}`,
     list.length&&`Estimate: $${total}`].filter(Boolean).join("\n");
   $("bText").textContent=msg;
+  $("bSms").href=`sms:${BIZ.textTo}?&body=${encodeURIComponent(msg)}`;
   $("bMail").href=`mailto:${BIZ.email}?subject=${encodeURIComponent("Repair request from "+n)}&body=${encodeURIComponent(msg)}`;
-  $("bContact").textContent=`If the button doesn't open your email app, copy the request and email it to ${BIZ.email}.`;
+  $("bContact").textContent=`If the buttons don't open your apps, copy the request and email it to ${BIZ.email}.`;
   $("bOut").style.display="block";$("bOut").scrollIntoView({behavior:"smooth"});
 });
 const toast=t=>{$("toast").textContent=t;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",1800)};
