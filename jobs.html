@@ -71,6 +71,13 @@ header .ghost{color:#fff;border-color:#3d5a66}
     <p class="muted">Saved only on this device's browser. Use Backup now and then.</p>
   </section>
 
+  <section class="card">
+    <h2>New job from a text or email</h2>
+    <p class="muted">Copy the customer's repair request from Messages or email, paste it here, then tap Fill in job. Check the form below and tap Save.</p>
+    <textarea id="paste" style="min-height:120px" aria-label="Paste a repair request" placeholder="Repair request for Josey's PC &amp; iPhone Repair&#10;Name: …&#10;Phone: …"></textarea>
+    <div class="row"><button type="button" class="hot" id="fillBtn">Fill in job</button><span class="muted" id="pasteMsg"></span></div>
+  </section>
+
   <form class="card" id="f" autocomplete="off">
     <div class="row"><h2 style="flex:1 1 200px" id="title">New job</h2><select id="status" style="flex:0 1 220px" aria-label="Status"></select></div>
     <div class="grid">
@@ -244,6 +251,37 @@ $("cp").addEventListener("click",async()=>{try{await navigator.clipboard.writeTe
 $("doImp").addEventListener("click",()=>{try{const a=JSON.parse($("imp").value);let n=0;a.forEach(j=>{if(j&&j.jid&&!jobs.some(x=>x.jid===j.jid)){jobs.push(j);n++}});store();list();$("impMsg").textContent=`Added ${n} job${n===1?"":"s"}`}catch(e){$("impMsg").textContent="That isn't a valid backup"}});
 
 load(blank());
+
+// Turn a pasted booking message into a new job
+function parseRequest(txt){
+  const get=k=>{const m=txt.match(new RegExp("^\\s*"+k+":\\s*(.+)$","mi"));return m?m[1].trim():""};
+  const j=blank(),lines=[];
+  j.name=get("Name");j.phone=get("Phone");j.email=get("Email");j.device=get("Device");j.issue=get("Issue");
+  const svc=get("Services");
+  for(const m of svc.matchAll(/\s*([^,][^$]*?)\s*\((?:from\s*)?\$(\d+(?:\.\d+)?)\)/g))lines.push({d:m[1].replace(/^,\s*/,""),p:m[2]});
+  if(svc&&!lines.length)svc.split(",").forEach(x=>x.trim()&&lines.push({d:x.trim(),p:""}));
+  const where=get("Where");
+  if(/on-?site/i.test(where)){
+    j.where="On-site";
+    const fee=where.match(/visit fee \$(\d+)/i),trav=where.match(/\+\s*\$(\d+) travel/i),zip=where.match(/ZIP (\d{5})/i),mi=where.match(/about (\d+) miles/i);
+    if(fee)lines.push({d:"On-site visit fee",p:fee[1]});
+    if(trav)lines.push({d:`Travel fee${mi?` (about ${mi[1]} miles)`:""}`,p:trav[1]});
+    if(zip)j.cond=`On-site, ZIP ${zip[1]}`;
+  }
+  const pref=get("Preferred");
+  j.notes=[pref&&`Customer prefers: ${pref}`,get("Estimate")&&`Their estimate: ${get("Estimate")}`].filter(Boolean).join("\n");
+  j.lines=lines.length?lines:[{d:"",p:""}];
+  return j;
+}
+$("fillBtn").addEventListener("click",()=>{
+  const t=$("paste").value;
+  if(!/Name:/i.test(t)){$("pasteMsg").textContent="That doesn't look like a repair request. Check you copied the whole message.";return}
+  const j=parseRequest(t);
+  load(j);
+  $("pasteMsg").textContent=`Filled in ${j.name||"the job"}. Check it below, then tap Save.`;
+  $("paste").value="";
+  $("f").scrollIntoView({behavior:"smooth"});
+});
 
 // Price list: read from the main site so prices stay in one place
 let PRICES=[];
