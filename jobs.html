@@ -140,7 +140,7 @@ header .ghost{color:#fff;border-color:#3d5a66}
 
 <script>
 {
-const BIZ={name:"Josey's PC & iPhone Repair",email:"LLJosey89@gmail.com",site:"joseypcrepair.github.io",town:"Bensalem, PA"};
+const BIZ={name:"Josey's PC & iPhone Repair",email:"joseypcrepair@gmail.com",phone:"609-535-2504",site:"joseypcrepair.github.io",town:"Bensalem, PA"};
 const STATUSES=["Checked in","Waiting on parts","In progress","Ready for pickup","Picked up"];
 const KEY="joblog",$=i=>document.getElementById(i);
 const FIELDS=["jid","dateIn","name","phone","email","where","device","serial","issue","cond","deposit","warranty","notes","status"];
@@ -186,7 +186,7 @@ function msg(){
     "Waiting on parts":`${hi} The part for your ${dev} is ordered. It usually takes 2 to 5 days. We'll text you as soon as it's in.`,
     "In progress":`${hi} We're working on your ${dev} now. We'll text you when it's ready.`,
     "Ready for pickup":`${hi} Your ${dev} is ready!${t?` Total ${money(t)}, balance due ${money(bal)}.`:""} Reply to set a pickup time.`,
-    "Picked up":`${hi} Thanks for choosing us! Your ${dev} repair (job ${j.jid}) has ${j.warranty||"our labor warranty"}. Text or email ${BIZ.email} if anything comes up.`
+    "Picked up":`${hi} Thanks for choosing us! Your ${dev} repair (job ${j.jid}) has ${j.warranty||"our labor warranty"}. Text ${BIZ.phone} or email ${BIZ.email} if anything comes up.`
   }[j.status];
   $("msg").value=m;links();
 }
@@ -213,7 +213,7 @@ function save(){
 function printSheet(){
   const j=read(),{t,dep,bal}=totals(),row=(k,v)=>v?`<div><b>${k}:</b> ${esc(v)}</div>`:"";
   $("print").innerHTML=`
-  <div class="ph"><div><h2>${esc(BIZ.name)}</h2><div>${esc(BIZ.town)} · ${esc(BIZ.email)} · ${esc(BIZ.site)}</div></div><div style="text-align:right"><h2>Job ${esc(j.jid)}</h2><div>${esc(j.status)}</div></div></div>
+  <div class="ph"><div><h2>${esc(BIZ.name)}</h2><div>${esc(BIZ.town)} · ${esc(BIZ.phone)} · ${esc(BIZ.email)} · ${esc(BIZ.site)}</div></div><div style="text-align:right"><h2>Job ${esc(j.jid)}</h2><div>${esc(j.status)}</div></div></div>
   <div class="kv">${row("Customer",j.name)}${row("Date in",j.dateIn)}${row("Phone",j.phone)}${row("Email",j.email)}${row("Device",j.device)}${row("Serial / IMEI",j.serial)}${row("Service",j.where)}${row("Warranty",j.warranty)}</div>
   ${j.issue?`<p><b>Problem reported:</b> ${esc(j.issue)}</p>`:""}
   ${j.cond?`<p><b>Condition at drop-off:</b> ${esc(j.cond)}</p>`:""}

@@ -91,7 +91,7 @@ nav a.on{color:var(--hot)}
 <header>
   <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L4 16.8 7.2 20l5.3-5.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></div>
   <b id="bizName">Josey's PC &amp; iPhone Repair</b>
-  <a id="callTop" href="mailto:LLJosey89@gmail.com">Email us</a>
+  <a id="callTop" href="sms:6095352504">Text us</a>
 </header>
 
 <main>
@@ -105,7 +105,7 @@ nav a.on{color:var(--hot)}
         <a class="btn" href="#book">Book a repair</a>
         <a class="btn ghost" href="#iphone">Screen price</a>
       </div>
-      <p id="heroContact" style="margin-top:16px;font-weight:600;color:#fff">LLJosey89@gmail.com</p>
+      <p id="heroContact" style="margin-top:16px;font-weight:600;color:#fff">Text 609-535-2504 · joseypcrepair@gmail.com</p>
     </div>
     <svg viewBox="0 0 360 260" role="img" aria-label="A laptop on a desk beside an iPhone with a cracked screen">
       <defs>
@@ -268,7 +268,7 @@ nav a.on{color:var(--hot)}
 <script>
 {
 // ===== Edit your business details and prices here =====
-const BIZ={name:"Josey's PC & iPhone Repair",email:"LLJosey89@gmail.com",textTo:"6095352504",onsiteFee:49,base:"Bensalem, PA 19020"};
+const BIZ={name:"Josey's PC & iPhone Repair",email:"joseypcrepair@gmail.com",textTo:"6095352504",phone:"609-535-2504",onsiteFee:49,base:"Bensalem, PA 19020"};
 // On-site travel: $49 covers 10 miles. Beyond that, about $1.50 per extra mile (round trip at the 2026 IRS rate), rounded.
 // Travel fee by estimated driving miles: [up to miles, fee]. Over 30 miles = quoted by email.
 const BANDS=[[10,0],[15,10],[20,15],[30,30]];
@@ -317,7 +317,7 @@ try{Object.assign(st,JSON.parse(localStorage.getItem("itapp")||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem("itapp",JSON.stringify(st))}catch(e){}};
 
 $("bizName").textContent=BIZ.name;
-$("callTop").href="mailto:"+BIZ.email;
+$("callTop").href="sms:"+BIZ.textTo;
 
 const priceTxt=s=>s.p==null?'<div class="price">By model</div>':`<div class="price">${s.from?"from ":""}$${s.p}</div>`;
 const card=(s,pick)=>`<div class="svc"><div class="ic"><svg viewBox="0 0 24 24">${ICONS[s.ic]}</svg></div><h3>${s.t}</h3><p>${s.d}</p>${priceTxt(s)}${pick?(s.p==null?`<a class="btn ghost" href="#iphone">Check my model</a>`:`<label class="add"><input type="checkbox" data-s="${s.id}" ${st.sel.includes(s.id)?"checked":""}> <span>${st.sel.includes(s.id)?"Added to quote":"Add to quote"}</span></label>`):""}</div>`;
@@ -420,7 +420,7 @@ $("bookForm").addEventListener("submit",e=>{
   $("bText").textContent=msg;
   $("bSms").href=`sms:${BIZ.textTo}?&body=${encodeURIComponent(msg)}`;
   $("bMail").href=`mailto:${BIZ.email}?subject=${encodeURIComponent("Repair request from "+n)}&body=${encodeURIComponent(msg)}`;
-  $("bContact").textContent=`If the buttons don't open your apps, copy the request and email it to ${BIZ.email}.`;
+  $("bContact").textContent=`If the buttons don't open your apps, copy the request and text it to ${BIZ.phone} or email it to ${BIZ.email}.`;
   $("bOut").style.display="block";$("bOut").scrollIntoView({behavior:"smooth"});
 });
 const toast=t=>{$("toast").textContent=t;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",1800)};
