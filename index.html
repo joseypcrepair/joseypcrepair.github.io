@@ -219,6 +219,7 @@ nav a.on{color:var(--hot)}
       <label class="field"><span>Device</span>
         <select id="bDevice"><option>Windows desktop</option><option>Windows laptop</option><option>Mac</option><option>iPhone</option><option>Printer</option><option>Other</option></select></label>
     </div>
+    <label class="field"><span>Model</span><input id="bModel" autocomplete="off" placeholder="e.g. iPhone 13 Pro"><small id="bModelHint" style="color:var(--soft)"></small></label>
     <div class="field"><span>Services</span><div class="chips" id="bSvcs"></div><select id="bSvcPick" aria-label="Add a service"></select></div>
     <label class="field"><span>What's going on?</span><textarea id="bIssue" placeholder="For example: laptop is slow and shows pop-ups since yesterday"></textarea></label>
     <div class="two">
@@ -397,22 +398,34 @@ $("gradeSeg").addEventListener("click",e=>{const g=e.target.dataset.g;if(g){st.g
 $("mBook").addEventListener("click",()=>{
   const m=MODELS[st.model],p=m[GI[st.grade]||1];
   st.phoneSel={t:`${m[0]} screen (${GN[st.grade]||"standard"})`,p:p||0};save();quote();
-  $("bDevice").value="iPhone";location.hash="quote";
+  $("bDevice").value="iPhone";if(!$("bModel").value.trim())$("bModel").value=m[0];hints();location.hash="quote";
 });
 
 // Booking
 const today=new Date(),pad=n=>String(n).padStart(2,"0");
 $("bDate").min=`${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
 let msg="";
+const HINTS={
+  "iPhone":["e.g. iPhone 13 Pro","Find it in Settings > General > About.","e.g. Screen cracked, touch still works, Face ID works"],
+  "Windows laptop":["e.g. HP Pavilion 15","Check the sticker on the bottom. Not sure? Type not sure.","e.g. Slow and shows pop-ups since yesterday"],
+  "Windows desktop":["e.g. Dell Inspiron 3910","Check the sticker on the back or side. Not sure? Type not sure.","e.g. Won't turn on, fans spin then stop"],
+  "Mac":["e.g. MacBook Air 2020","Apple menu > About This Mac.","e.g. Running slow, storage almost full"],
+  "Printer":["e.g. HP OfficeJet Pro 8025","The model is printed on the front or top.","e.g. New printer, need it on Wi-Fi for 2 laptops"],
+  "Other":["What is it? e.g. Samsung tablet","Brand and model if you know it.","Tell us what's going on"]};
+function hints(){const h=HINTS[$("bDevice").value]||HINTS.Other;$("bModel").placeholder=h[0];$("bModelHint").textContent=h[1];$("bIssue").placeholder=h[2]}
+$("bDevice").addEventListener("change",hints);hints();
 $("bookForm").addEventListener("input",()=>$("bErr").style.display="none");
 $("bookForm").addEventListener("submit",e=>{
   e.preventDefault();
   const n=$("bName").value.trim(),ph=$("bPhone").value.trim();
   const zipBad=st.where==="onsite"&&!/^\d{5}$/.test(st.zip||"");
-  $("bErr").textContent=!n||!ph?"Please add your name and phone number.":"Please add your 5-digit ZIP code for an on-site visit.";
-  $("bErr").style.display=n&&ph&&!zipBad?"none":"block";if(!n||!ph||zipBad)return;
+  const mod=$("bModel").value.trim(),iss=$("bIssue").value.trim();
+  const miss=[!n&&"your name",!ph&&"your phone number",!mod&&"your device's model",!iss&&"what's going on",zipBad&&"your 5-digit ZIP code"].filter(Boolean);
+  $("bErr").textContent=miss.length?`Please add ${miss.length>1?miss.slice(0,-1).join(", ")+" and "+miss.at(-1):miss[0]}.`:"";
+  $("bErr").style.display=miss.length?"block":"none";if(miss.length)return;
+  const dev=$("bDevice").value,devTxt=mod.toLowerCase().includes(dev.split(" ")[0].toLowerCase())?mod:`${dev}, ${mod}`;
   const total=quote(),list=chosen();
-  msg=[`Repair request for ${BIZ.name}`,`Name: ${n}`,`Phone: ${ph}`,$("bEmail").value.trim()&&`Email: ${$("bEmail").value.trim()}`,`Device: ${$("bDevice").value}`,
+  msg=[`Repair request for ${BIZ.name}`,`Name: ${n}`,`Phone: ${ph}`,$("bEmail").value.trim()&&`Email: ${$("bEmail").value.trim()}`,`Device: ${devTxt}`,
     list.length&&`Services: ${list.map(s=>s.t+(s.p?` ($${s.from?"from ":""}${s.p})`:"")).join(", ")}`,
     `Where: ${st.where==="onsite"?`On-site visit, ZIP ${st.zip||"not given"}${travel(st.zip).mi!=null?` (about ${travel(st.zip).mi} miles)`:""}, visit fee $${BIZ.onsiteFee}${travel(st.zip).fee?` + $${travel(st.zip).fee} travel`:travel(st.zip).state==="far"?" + travel to be quoted":""}`:"Drop off at shop"}`,$("bAddr").value.trim()&&`Address: ${$("bAddr").value.trim()}`,
     `Preferred: ${$("bDate").value||"Any day"}, ${$("bTime").value}`,$("bIssue").value.trim()&&`Issue: ${$("bIssue").value.trim()}`,
