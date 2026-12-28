@@ -37,6 +37,7 @@ section[data-view]{display:none}section[data-view].on{display:block}
 .svc .ic{width:44px;height:44px;border-radius:12px;background:var(--bg);display:grid;place-items:center}
 .svc .ic svg{width:26px;height:26px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .svc p{color:var(--soft);font-size:15px}
+.svc p.ben{color:var(--ink);font-weight:600;font-size:16px}
 .svc .price{font-family:"Space Grotesk";font-size:22px;margin-top:auto}
 .svc .price small{font-family:Inter;font-size:14px;color:var(--soft);font-weight:400}
 .svc label{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;cursor:pointer}
@@ -293,18 +294,18 @@ const ICONS={
   shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'
 };
 const SVCS=[
-  {id:"diag",ic:"pc",t:"PC diagnosis",d:"Find out exactly what's wrong. The $39 is credited toward the repair if you go ahead.",p:39,pop:1},
-  {id:"virus",ic:"bug",t:"Virus and malware removal",d:"Full scan, removal of viruses, pop-ups and adware, then protection set up.",p:99,pop:1},
-  {id:"tune",ic:"speed",t:"Speed-up tune-up",d:"Startup clean-up, updates, junk removal and health check.",p:79,pop:1},
-  {id:"printer",ic:"print",t:"Printer installation",d:"Drivers, Wi-Fi or USB setup, test print, and scanning set up on your devices.",p:59,pop:1},
-  {id:"os",ic:"shield",t:"Windows reinstall",d:"Clean install with drivers and updates. Back up first with data transfer.",p:129},
-  {id:"setup",ic:"pc",t:"New PC setup",d:"Windows setup and updates, junk apps removed, your accounts, browser, email and antivirus set up, and your printer connected. Add data transfer to bring your files over.",p:99},
-  {id:"data",ic:"drive",t:"Data backup and transfer",d:"Move files, photos and email to a new PC or external drive.",p:79},
-  {id:"ssd",ic:"drive",t:"SSD upgrade, 1 TB",d:"New 1 TB SSD installed, with everything copied over from your old drive. Part included. Parts prices change often, so we confirm the final price before ordering.",p:289,from:1},
-  {id:"ram",ic:"box",t:"RAM upgrade, 16 GB",d:"16 GB of memory installed and tested. Part included. We check which memory fits your PC first and confirm the price before ordering.",p:189,from:1},
-  {id:"hw",ic:"box",t:"Other hardware install",d:"Power supply, fan, graphics card, or a part you already bought. Labor only, part extra. We'll quote the part before ordering.",p:69,from:1},
-  {id:"net",ic:"wifi",t:"Wi-Fi and network setup",d:"Router setup, dead zones, secure passwords and device connections.",p:79},
-  {id:"screen",ic:"phone",t:"iPhone screen repair",d:"Price depends on your model. Check the iPhone tab.",p:null,pop:1}
+  {id:"diag",ic:"pc",t:"PC diagnosis",b:"Know what's wrong before you spend money fixing it.",d:"A full hardware and software check, explained in plain English. The $39 is credited toward the repair if you go ahead.",p:39,pop:1},
+  {id:"virus",ic:"bug",t:"Virus and malware removal",b:"Browse, bank and shop again without pop-ups or fake warnings.",d:"Full scan, removal of viruses, pop-ups and adware, then protection set up.",p:99,pop:1},
+  {id:"tune",ic:"speed",t:"Speed-up tune-up",b:"Spend less time waiting on a slow computer.",d:"Startup clean-up, updates, junk removal and health check.",p:79,pop:1},
+  {id:"printer",ic:"print",t:"Printer installation",b:"Print and scan from your phones and laptops, hassle-free.",d:"Drivers, Wi-Fi or USB setup, test print, and scanning set up on your devices.",p:59,pop:1},
+  {id:"os",ic:"shield",t:"Windows reinstall",b:"A fresh start for a PC that's too far gone to clean up.",d:"Clean install with drivers and updates. Back up first with data transfer.",p:129},
+  {id:"setup",ic:"pc",t:"New PC setup",b:"Turn on your new PC and get straight to using it.",d:"Windows setup and updates, junk apps removed, your accounts, browser, email and antivirus set up, and your printer connected. Add data transfer to bring your files over.",p:99},
+  {id:"data",ic:"drive",t:"Data backup and transfer",b:"Keep your photos, files and email when you switch computers.",d:"Move files, photos and email to a new PC or external drive.",p:79},
+  {id:"ssd",ic:"drive",t:"SSD upgrade, 1 TB",b:"Give an older PC faster startups and more room for your files.",d:"New 1 TB SSD installed, with everything copied over from your old drive. Part included. Parts prices change often, so we confirm the final price before ordering.",p:289,from:1},
+  {id:"ram",ic:"box",t:"RAM upgrade, 16 GB",b:"Keep more apps and browser tabs open without slowing down.",d:"16 GB of memory installed and tested. Part included. We check which memory fits your PC first and confirm the price before ordering.",p:189,from:1},
+  {id:"hw",ic:"box",t:"Other hardware install",b:"Fix or upgrade the one part, not the whole computer.",d:"Power supply, fan, graphics card, or a part you already bought. Labor only, part extra. We'll quote the part before ordering.",p:69,from:1},
+  {id:"net",ic:"wifi",t:"Wi-Fi and network setup",b:"Stronger, safer Wi-Fi in more of your home.",d:"Router setup, dead zones, secure passwords and device connections.",p:79},
+  {id:"screen",ic:"phone",t:"iPhone screen repair",b:"Use your phone like new again, often in about an hour.",d:"Price depends on your model. Check the iPhone tab.",p:null,pop:1}
 ];
 // Screen prices: part cost + $10 shipping + $69 labor, rounded up to end in 9. [name, standard, premium, budget]
 // Standard/premium: eBay parts (Dec 2026). Budget: Amazon incell LCD (Dec 2026); left out where none is sold or it would not save the customer money.
@@ -321,7 +322,7 @@ $("bizName").textContent=BIZ.name;
 $("callTop").href="mailto:"+BIZ.email;
 
 const priceTxt=s=>s.p==null?'<div class="price">By model</div>':`<div class="price">${s.from?"from ":""}$${s.p}</div>`;
-const card=(s,pick)=>`<div class="svc"><div class="ic"><svg viewBox="0 0 24 24">${ICONS[s.ic]}</svg></div><h3>${s.t}</h3><p>${s.d}</p>${priceTxt(s)}${pick?(s.p==null?`<a class="btn ghost" href="#iphone">Check my model</a>`:`<label class="add"><input type="checkbox" data-s="${s.id}" ${st.sel.includes(s.id)?"checked":""}> <span>${st.sel.includes(s.id)?"Added to quote":"Add to quote"}</span></label>`):""}</div>`;
+const card=(s,pick)=>`<div class="svc"><div class="ic"><svg viewBox="0 0 24 24">${ICONS[s.ic]}</svg></div><h3>${s.t}</h3>${s.b?`<p class="ben">${s.b}</p>`:""}<p>${s.d}</p>${priceTxt(s)}${pick?(s.p==null?`<a class="btn ghost" href="#iphone">Check my model</a>`:`<label class="add"><input type="checkbox" data-s="${s.id}" ${st.sel.includes(s.id)?"checked":""}> <span>${st.sel.includes(s.id)?"Added to quote":"Add to quote"}</span></label>`):""}</div>`;
 $("homeSvcs").innerHTML=SVCS.filter(s=>s.pop).map(s=>card(s,0)).join("");
 $("allSvcs").innerHTML=SVCS.map(s=>card(s,1)).join("");
 
