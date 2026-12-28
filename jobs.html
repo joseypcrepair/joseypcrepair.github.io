@@ -128,6 +128,13 @@ header .ghost{color:#fff;border-color:#3d5a66}
     <p class="muted">The message updates with the job's status. Edit it before sending if you like.</p>
   </section>
 
+  <section class="card">
+    <h2>Send to my dashboard</h2>
+    <p class="muted">Copies every job marked Picked up. Paste it into your dashboard's Money tab, under Connected trackers. Jobs already there are updated, not doubled.</p>
+    <div class="row"><button type="button" class="ghost" id="dash">Copy picked-up jobs</button><span class="muted" id="dashMsg"></span></div>
+    <textarea id="dashText" hidden style="min-height:90px" aria-label="Jobs for dashboard"></textarea>
+  </section>
+
   <section class="card" id="bk" hidden>
     <h2>Backup</h2>
     <div class="row"><button type="button" id="dl">Download backup file</button><button type="button" class="ghost" id="cp">Copy backup text</button></div>
@@ -244,6 +251,14 @@ $("del").addEventListener("click",()=>{const i=jobs.indexOf(cur);if(i<0){load(bl
 $("printBtn").addEventListener("click",()=>{if(save())printSheet()});
 $("msg").addEventListener("input",links);
 $("sms").addEventListener("click",()=>{if(!read().phone){$("phone").focus()}});
+$("dash").addEventListener("click",async()=>{
+  const clean=v=>String(v||"").replace(/[|\n\r]/g," ").trim();
+  const done=jobs.filter(j=>j.status==="Picked up");
+  if(!done.length){$("dashMsg").textContent="No jobs marked Picked up yet.";return}
+  const txt=done.map(j=>["JOB",j.jid,j.dateIn,clean(j.name),clean(j.device),(j.lines||[]).reduce((s,l)=>s+(+l.p||0),0).toFixed(2)].join(" | ")).join("\n");
+  try{await navigator.clipboard.writeText(txt);$("dashText").hidden=true;$("dashMsg").textContent=`Copied ${done.length} job${done.length===1?"":"s"}`}
+  catch(e){$("dashText").hidden=false;$("dashText").value=txt;$("dashText").select();$("dashMsg").textContent="Select the text below and copy it"}
+});
 $("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("msg").value);$("copied").textContent="Copied"}catch(e){$("msg").select();$("copied").textContent="Select and copy"}});
 $("backup").addEventListener("click",()=>{$("bk").hidden=!$("bk").hidden;if(!$("bk").hidden)$("bk").scrollIntoView({behavior:"smooth"})});
 $("dl").addEventListener("click",()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(jobs,null,1)],{type:"application/json"}));a.download=`job-log-backup-${today()}.json`;a.click()});
